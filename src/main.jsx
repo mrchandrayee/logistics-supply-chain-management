@@ -147,6 +147,20 @@ const columns = {
   Documents:["Document ID","File Name","Linked Record","Type","Updated","Status"]
 };
 
+function dataKeyForPage(page) {
+  return page==="Loads & Dispatch"?"Loads":page==="Invoices & Payments"?"Invoices":page;
+}
+function exportCsv(rows,filename) {
+  if (!rows?.length) return false;
+  const headers=[...new Set(rows.flatMap(row=>Object.keys(row)))];
+  const quote=value=>"\""+String(value??"").replace(/"/g,'""')+"\"";
+  const csv=[headers.map(quote).join(","),...rows.map(row=>headers.map(key=>quote(row[key])).join(","))].join("\r\n");
+  const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const anchor=document.createElement("a");
+  anchor.href=url;anchor.download=filename;document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
+  return true;
+}
 function statusClass(status="") {
   const s=status.toLowerCase();
   if (["delivered","paid","approved","verified","active","healthy","operational","accepted","received"].some(x=>s.includes(x))) return "success";
@@ -194,6 +208,10 @@ function App(){
   const [showProfile,setShowProfile]=useState(false);
   const [globalSearch,setGlobalSearch]=useState("");
   const [country,setCountry]=useState("All Countries");
+  const [settings,setSettings]=useState(()=>{
+    try{return JSON.parse(localStorage.getItem("iapfsai-logistics-settings-v1")||"{}")}catch{return {}}
+  });
+  useEffect(()=>{try{localStorage.setItem("iapfsai-logistics-settings-v1",JSON.stringify(settings))}catch{}},[settings]);
 
   const notify=(msg)=>{setToast(msg);setTimeout(()=>setToast(""),2600)};
   const resetDemo=()=>{
@@ -202,7 +220,7 @@ function App(){
     setShowProfile(false);
     notify("Demo workspace restored to the original sample dataset");
   };
-  const dataKey=active==="Loads & Dispatch"?"Loads":active==="Invoices & Payments"?"Invoices":active;
+  const dataKey=dataKeyForPage(active);
   const records=data[dataKey] || [];
   const filtered=useMemo(()=>records.filter(r=>{
     const text=Object.values(r).join(" ").toLowerCase();
@@ -213,17 +231,36 @@ function App(){
   }),[records,query,filter,country,active]);
 
   const addRecord=(form)=>{
-    const idPrefix=active==="Orders"?"ORD-2026-":active==="Shipments"?"SHP-":active==="Loads"?"LD-":active==="Enquiries"?"ENQ-":active==="Quotations"?"QT-":active==="Procurement"?"PO-":active==="Invoices & Payments"?"INV-": "NEW-";
-    const id=idPrefix+String(Math.floor(1000+Math.random()*8999));
-    const row={id,...form};
-    const key=active==="Invoices & Payments"?"Invoices":active==="Loads & Dispatch"?"Loads":active;
+    const key=dataKeyForPage(active);
+    const prefix={Orders:"ORD",Shipments:"SHP",Loads:"LD",Enquiries:"ENQ",Quotations:"QT",Procurement:"PO",Invoices:"INV",Settlements:"SET",Customers:"CUS",Suppliers:"SUP",Fleet:"FLT",Drivers:"DRV",Inventory:"SKU",Warehouses:"WH",Documents:"DOC"}[key]||"REC";
+    const nextNumber=Math.max(0,...(data[key]||[]).map(r=>Number(String(r.id||"").match(/(\\d+)$/)?.[1]||0)))+1;
+    const row={id:`${prefix}-${String(nextNumber).padStart(4,"0")}`,...form};
     setData(prev=>({...prev,[key]:[row,...(prev[key]||[])]}));
-    setModal(null);notify(`${active} record created successfully`);
+    setModal(null);notify(`${active} sample record created`);
+  };
+  const updateRecord=(record,form)=>{
+    const key=dataKeyForPage(active);const updated={...record,...form};
+    setData(prev=>({...prev,[key]:(prev[key]||[]).map(r=>r.id===record.id?updated:r)}));
+    setSelected(updated);setModal(null);notify("Record updated in this demo workspace");
+  };
+  const deleteRecord=(record)=>{
+    const key=dataKeyForPage(active);
+    setData(prev=>({...prev,[key]:(prev[key]||[]).filter(r=>r.id!==record.id)}));
+    setSelected(null);notify("Sample record deleted");
   };
   const updateStatus=(record,newStatus)=>{
-    const key=active==="Invoices & Payments"?"Invoices":active==="Loads & Dispatch"?"Loads":active;
-    setData(prev=>({...prev,[key]:(prev[key]||[]).map(r=>r.id===record.id?{...r,status:newStatus}:r)}));
-    setSelected({...record,status:newStatus});notify(`Status updated to ${newStatus}`);
+    const key=dataKeyForPage(active);const updated={...record,status:newStatus};
+    setData(prev=>({...prev,[key]:(prev[key]||[]).map(r=>r.id===record.id?updated:r)}));
+    setSelected(updated);notify(`Status updated to ${newStatus}`);
+  };
+  const runGlobalSearch=()=>{
+    const term=globalSearch.trim().toLowerCase();if(!term)return;
+    const pages=["Orders","Shipments","Loads","Inventory","Warehouses","Fleet","Customers","Suppliers","Procurement","Invoices","Quotations","Drivers","Enquiries","Documents"];
+    for(const key of pages){
+      const found=(data[key]||[]).find(row=>Object.values(row).join(" ").toLowerCase().includes(term));
+      if(found){const page=key==="Loads"?"Loads & Dispatch":key==="Invoices"?"Invoices & Payments":key;openPage(page);setQuery(globalSearch);notify(`Search results in ${page}`);return;}
+    }
+    notify(`No matching sample record for “${globalSearch}”`);
   };
 
   const currentRole = role==="Driver" ? ["Dashboard","Shipments","Documents","Settings"] :
@@ -265,7 +302,7 @@ function App(){
           <div className="breadcrumb">Workspace <ChevronRight size={13}/> <b>{active}</b></div>
         </div>
         <div className="top-actions">
-          <div className="global-search"><Search size={15}/><input value={globalSearch} onChange={e=>setGlobalSearch(e.target.value)} placeholder="Search anything..." onKeyDown={e=>e.key==="Enter"&&notify(`Search requested: ${globalSearch}`)}/><kbd>⌘ K</kbd></div>
+          <div className="global-search"><Search size={15}/><input value={globalSearch} onChange={e=>setGlobalSearch(e.target.value)} placeholder="Search all records..." aria-label="Search all records" onKeyDown={e=>e.key==="Enter"&&runGlobalSearch()}/><button className="icon-btn" aria-label="Run global search" onClick={runGlobalSearch}><Search size={14}/></button></div>
           <select className="country-select" value={country} onChange={e=>setCountry(e.target.value)}><option>All Countries</option><option>India</option><option>UAE</option></select>
           <div className="relative"><button className="icon-btn notification-btn" onClick={()=>setShowNotifications(!showNotifications)}><Bell size={18}/><i/></button>
             {showNotifications&&<div className="popover notifications"><b>Notifications</b><div className="notification-item"><span className="dot red"/>Shipment SHP-88289 is delayed</div><div className="notification-item"><span className="dot amber"/>Invoice INV-26088 is overdue</div><div className="notification-item"><span className="dot blue"/>New enquiry ENQ-921 received</div><button className="text-action" onClick={()=>{setShowNotifications(false);notify("All notifications marked as read")}}>Mark all as read</button></div>}
