@@ -16,7 +16,7 @@ const steps = [
   },
   {
     title: "Work through the commercial lifecycle",
-    body: "Visit Marketplace, Enquiries, Quotations and Orders. These sections show how a customer requirement can move toward a quotation and confirmed order.",
+    body: "Visit Marketplace, create a sample enquiry, open that enquiry to create a quotation draft, then convert the quotation into an order draft. All transitions stay in this browser demo.",
     hint: "Try: Marketplace → Request a quote → Enquiries"
   },
   {
@@ -25,8 +25,8 @@ const steps = [
     hint: "Try: Shipments → open SHP-88291"
   },
   {
-    title: "Preview finance and role-based workspaces",
-    body: "Inspect invoices and settlements, then use the profile menu to switch between Group Admin, Dispatcher, Warehouse Manager, Finance Manager, Customer and Driver views.",
+    title: "Preview finance, saved demo data and role-based navigation",
+    body: "Inspect invoices and settlements. Switch roles to preview navigation, refresh the page to confirm sample records persist, or reset the sample data from the profile menu.",
     hint: "Try: Profile menu → Finance Manager"
   }
 ];
