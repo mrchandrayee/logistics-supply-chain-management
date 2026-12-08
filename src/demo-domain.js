@@ -3,15 +3,15 @@ export function dataKeyForPage(page) {
 }
 
 export function nextRecordId(prefix, rows = []) {
-  const max = Math.max(0, ...rows.map(row => Number(String(row.id || "").match(/(\\d+)$/)?.[1] || 0)));
+  const max = Math.max(0, ...rows.map(row => Number(String(row.id || "").match(/(\d+)$/)?.[1] || 0)));
   return `${prefix}-${String(max + 1).padStart(4, "0")}`;
 }
 
 export function matchesRegion(row, country) {
   if (!country || country === "All Countries") return true;
   const text = Object.values(row || {}).join(" ").toLowerCase();
-  if (country === "India") return /(india|, in\\b|inr|₹|\\+91)/i.test(text);
-  if (country === "UAE") return /(uae|dubai|abu dhabi|aed|\\+971)/i.test(text);
+  if (country === "India") return /(india|, in\b|inr|₹|\+91)/i.test(text);
+  if (country === "UAE") return /(uae|dubai|abu dhabi|aed|\+971)/i.test(text);
   return true;
 }
 
@@ -19,7 +19,7 @@ export function buildCsv(rows = []) {
   if (!rows.length) return "";
   const headers = [...new Set(rows.flatMap(row => Object.keys(row)))];
   const quote = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
-  return [headers.map(quote).join(","), ...rows.map(row => headers.map(key => quote(row[key])).join(","))].join("\\r\\n");
+  return [headers.map(quote).join(","), ...rows.map(row => headers.map(key => quote(row[key])).join(","))].join("\r\n");
 }
 
 export function summarizeOperations(data) {
