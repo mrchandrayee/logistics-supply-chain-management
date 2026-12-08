@@ -464,8 +464,8 @@ function DetailDrawer({record,title,onClose,onStatus,onEdit,onDelete,notify}) {
     <div className="drawer-bottom"><button className="btn secondary" onClick={()=>{if(window.confirm("Delete this sample record from this browser?"))onDelete?.()}}><Trash2 size={14}/> Delete</button><button className="btn primary" onClick={onClose}>Done</button></div>
   </aside></>
 }
-function RecordModal({title,onClose,onSave}) {
-  const [form,setForm]=useState({status:"New"});
+function RecordModal({title,record,onClose,onSave}) {
+  const [form,setForm]=useState(()=>record?{...record}:{status:"New"});
   const [saving,setSaving]=useState(false);
   const fieldsByTitle={
     Orders:[["customer","Customer name"],["type","Order type"],["origin","Origin"],["destination","Destination"],["amount","Order value"],["owner","Account owner"]],
@@ -474,11 +474,21 @@ function RecordModal({title,onClose,onSave}) {
     Enquiries:[["customer","Customer"],["requirement","Requirement"],["received","Received date"]],
     Quotations:[["customer","Customer"],["service","Service"],["value","Quotation value"],["valid","Valid until"]],
     Procurement:[["supplier","Supplier"],["item","Items / services"],["value","Purchase value"],["date","Created date"]],
-    "Invoices & Payments":[["party","Customer / supplier"],["type","Receivable or payable"],["amount","Invoice amount"],["due","Due date"]]
+    "Invoices & Payments":[["party","Customer / supplier"],["type","Receivable or payable"],["amount","Invoice amount"],["due","Due date"]],
+    Settlements:[["partner","Partner"],["trips","Number of trips"],["amount","Settlement amount"],["period","Settlement period"]],
+    Customers:[["name","Customer name"],["contact","Contact email"],["country","Country"],["orders","Order count"]],
+    Suppliers:[["name","Supplier name"],["category","Supplier category"],["country","Country"],["rating","Rating"]],
+    Fleet:[["name","Vehicle model"],["driver","Assigned driver"],["carrier","Carrier"],["location","Last location"]],
+    Drivers:[["name","Driver name"],["phone","Phone number"],["vehicle","Assigned vehicle"],["trips","Trip count"]],
+    Inventory:[["name","Item name"],["category","Category"],["warehouse","Warehouse"],["stock","Available stock"],["reorder","Reorder level"]],
+    Warehouses:[["name","Warehouse name"],["location","Location"],["capacity","Capacity"],["manager","Warehouse manager"]],
+    Documents:[["name","Document name"],["linked","Linked record"],["type","Document type"],["updated","Last updated"]]
   };
   const fields=fieldsByTitle[title]||[["name","Name"],["category","Category"],["country","Country"]];
+  const requiredKeys=fields.slice(0,Math.min(2,fields.length)).map(([key])=>key);
+  const valid=requiredKeys.every(key=>String(form[key]||"").trim().length>0);
   const set=(k,v)=>setForm(f=>({...f,[k]:v}));
-  return <div className="modal-scrim" onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">CREATE NEW RECORD</span><h2>{title}</h2><p>Enter sample information to add a record to this demo workspace.</p></div><button className="icon-btn" onClick={onClose}><X size={19}/></button></div><div className="form-grid">{fields.map(([k,label])=><label key={k}>{label}<input value={form[k]||""} onChange={e=>set(k,e.target.value)} placeholder={`Enter ${label.toLowerCase()}`} /></label>)}<label>Status<select value={form.status||"New"} onChange={e=>set("status",e.target.value)}><option>New</option><option>Pending Approval</option><option>Processing</option><option>Confirmed</option></select></label></div><div className="modal-foot"><span>Demo only · Data is not sent to a server</span><button className="btn secondary" onClick={onClose}>Cancel</button><button className="btn primary" disabled={saving} onClick={()=>{setSaving(true);onSave(form)}}><Plus size={15}/> Create record</button></div></div></div>
+  return <div className="modal-scrim" onClick={onClose}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">{record?"EDIT RECORD":"CREATE NEW RECORD"}</span><h2>{title}</h2><p>Enter sample information to add a record to this demo workspace.</p></div><button className="icon-btn" onClick={onClose}><X size={19}/></button></div><div className="form-grid">{fields.map(([k,label])=><label key={k}>{label}<input value={form[k]||""} onChange={e=>set(k,e.target.value)} placeholder={`Enter ${label.toLowerCase()}`} /></label>)}<label>Status<select value={form.status||"New"} onChange={e=>set("status",e.target.value)}><option>New</option><option>Pending Approval</option><option>Processing</option><option>Confirmed</option></select></label></div><div className="modal-foot"><span>Demo only · Data is not sent to a server</span><button className="btn secondary" onClick={onClose}>Cancel</button><button className="btn primary" disabled={saving||!valid} onClick={()=>{setSaving(true);onSave(form)}}>{record?<Check size={15}/>:<Plus size={15}/>} {record?"Save changes":"Create record"}</button></div></div></div>
 }
 function Settlements({notify}) {
   return <div><PageHeading title="Settlements" eyebrow="FINANCE / PARTNER PAYOUTS" description="Review carrier, supplier and driver settlement batches." actions={<button className="btn primary" onClick={()=>notify("Settlement batch created in demo mode")}><Plus size={15}/> New settlement</button>}/><div className="metrics-grid"><Metric label="Pending Settlements" value="₹8.42 L" change="12 batches" foot="awaiting approval" icon={Wallet}/><Metric label="Processed This Month" value="₹32.8 L" change="+11.2%" foot="vs last month" icon={CheckCircle2} tone="green"/><Metric label="On Hold" value="₹1.24 L" change="3 items" foot="document checks" icon={Clock3} tone="gold"/></div><div className="panel table-panel"><div className="panel-head"><div><h3>Settlement batches</h3><p>Illustrative payout data</p></div></div><div className="table-wrap"><table><thead><tr><th>Batch ID</th><th>Partner</th><th>Trips</th><th>Amount</th><th>Period</th><th>Status</th><th/></tr></thead><tbody>{[["SET-1082","BlueRoute Logistics","18","₹4,82,000","01–07 Dec","Pending"],["SET-1081","DesertLine Transport","12","AED 18,400","01–07 Dec","Approved"],["SET-1080","Prime Haulage","9","₹2,16,500","24–30 Nov","On Hold"]].map(r=><tr key={r[0]}>{r.map((v,i)=><td key={i}>{i===5?<Status status={v}/>:i===0?<b className="id-cell">{v}</b>:v}</td>)}<td><button className="icon-btn" onClick={()=>notify(`Opened ${r[0]} settlement details`)}><Eye size={16}/></button></td></tr>)}</tbody></table></div></div></div>
