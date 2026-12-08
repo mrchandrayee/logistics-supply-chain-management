@@ -12,6 +12,8 @@ import {
   FileSpreadsheet, TruckIcon, BadgeCheck, Zap, PanelLeftClose, PanelLeftOpen
 } from "lucide-react";
 import "./styles.css";
+import "./premium-demo.css";
+import "./DemoGuide.jsx";
 
 const initialData = {
   Orders: [
