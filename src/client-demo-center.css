@@ -1,0 +1,32 @@
+.client-demo-launcher{position:fixed!important;right:24px;bottom:22px;z-index:90;box-shadow:0 12px 34px rgba(10,28,43,.24)}
+.client-demo-overlay{position:fixed;inset:0;z-index:3000;background:rgba(5,17,28,.72);backdrop-filter:blur(8px);display:grid;place-items:center;padding:22px}
+.client-demo-panel{width:min(1040px,100%);max-height:min(90vh,900px);overflow:auto;background:#f7f8f7;color:#162b3a;border:1px solid rgba(255,255,255,.22);border-radius:22px;box-shadow:0 32px 100px rgba(0,0,0,.38);display:flex;flex-direction:column}
+.client-demo-header{display:flex;justify-content:space-between;gap:20px;padding:28px 32px 20px;background:linear-gradient(120deg,#102c40,#174e65);color:#fff}
+.client-demo-kicker{font-size:10px;letter-spacing:1.7px;font-weight:800;color:#8fd6d3}
+.client-demo-header h2{font-size:27px;margin:8px 0 4px;letter-spacing:-.7px}.client-demo-header p{margin:0;color:#c4d4d9;font-size:13px}
+.client-demo-trust{display:flex;gap:10px;align-items:flex-start;padding:13px 30px;background:#fff8e9;border-bottom:1px solid #efe2c8;color:#77551e;font-size:12px;line-height:1.55}
+.client-demo-trust svg{flex:0 0 auto;margin-top:1px}
+.client-demo-tabs{display:flex;gap:6px;padding:14px 26px 0;border-bottom:1px solid #e2e7e8;background:#fff;overflow:auto}
+.client-demo-tabs button{border:0;background:transparent;color:#647681;padding:12px 14px;font-size:12px;font-weight:700;white-space:nowrap;border-bottom:2px solid transparent;cursor:pointer}
+.client-demo-tabs button.active{color:#12617a;border-color:#16829a}
+.client-demo-content{padding:24px 30px;min-height:380px}
+.demo-step-count{display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:1.2px;color:#617784}
+.demo-step-count b{color:#15718a}.demo-step-progress{height:4px;background:#e3e9e9;border-radius:9px;margin:12px 0 22px;overflow:hidden}.demo-step-progress i{display:block;height:100%;background:#16849a;transition:width .2s}
+.demo-step-card{min-height:220px;background:linear-gradient(135deg,#fff,#edf4f4);border:1px solid #dce7e8;border-radius:16px;padding:26px}
+.demo-step-icon,.copilot-intro>span{width:46px;height:46px;border-radius:13px;background:#dff1ef;color:#14738a;display:grid;place-items:center}
+.demo-step-card h3{font-size:22px;margin:16px 0 8px;color:#17384a}.demo-step-card p{max-width:720px;color:#5a6e78;line-height:1.7;font-size:14px}
+.demo-hint{display:inline-flex;padding:9px 12px;background:#e6f0f3;color:#17677b;border-radius:8px;font-size:12px;font-weight:700;margin-top:12px}
+.demo-journey-actions{display:flex;justify-content:space-between;margin-top:18px}
+.copilot-intro,.document-intro,.capability-summary{display:flex;align-items:center;gap:13px;margin-bottom:18px}.copilot-intro h3,.document-intro h3,.capability-summary h3{margin:0 0 3px;font-size:17px}.copilot-intro p,.document-intro p,.capability-summary p{margin:0;color:#647783;font-size:12px}
+.copilot-snapshot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:18px 0}
+.copilot-snapshot>div{background:#fff;border:1px solid #e2e9e9;border-radius:12px;padding:12px}.copilot-snapshot span{display:block;color:#71818a;font-size:10px}.copilot-snapshot b{display:block;font-size:24px;color:#17394c;margin-top:5px}
+.copilot-question,.demo-document-fields label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:700;color:#344f5d}
+.copilot-question input,.demo-document-fields input,.demo-document-fields select{border:1px solid #d6e0e2;background:#fff;border-radius:9px;padding:12px;font:inherit;color:#17394c}
+.copilot-suggestions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.copilot-suggestions button{border:1px solid #d6e3e5;background:#fff;color:#356174;border-radius:20px;padding:7px 11px;font-size:11px;cursor:pointer}
+.copilot-answer{background:#edf6f4;border:1px solid #d0e8e1;border-radius:12px;padding:15px;margin-top:15px}.copilot-answer b{display:flex;align-items:center;gap:7px;color:#176b5e}.copilot-answer p{font-size:13px;line-height:1.65;color:#314e56}.copilot-answer small{color:#6b8586;font-size:10px}
+.demo-upload{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:26px;border:1.5px dashed #a9c1c7;background:#fff;border-radius:14px;color:#24677a;cursor:pointer;text-align:center}.demo-upload span{font-size:11px;color:#788b92}.demo-upload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.demo-document-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.document-review{display:flex;gap:10px;background:#fff8e9;border:1px solid #f0dfbd;border-radius:10px;padding:12px;margin-bottom:13px;color:#876224}.document-review p{margin:3px 0 0;font-size:12px;line-height:1.5}.demo-confirmation{font-size:12px;color:#176b5e}
+.capability-summary{background:#fff;border:1px solid #e1e8e8;padding:15px;border-radius:12px}.capability-group{background:#fff;border:1px solid #e3e9e9;border-radius:12px;padding:15px;margin-top:12px}.capability-group h4{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#1b5266;font-size:13px}.capability-row{display:flex;justify-content:space-between;gap:15px;padding:9px 0;border-top:1px solid #eef1f1;font-size:12px}.capability-row small{max-width:48%;text-align:right;color:#667b84}.capability-note{display:flex;gap:9px;align-items:flex-start;margin-top:14px;padding:12px;background:#f0f4f5;border-radius:10px;color:#5d727a;font-size:11px;line-height:1.55}
+.client-demo-footer{display:flex;justify-content:space-between;align-items:center;padding:15px 30px;border-top:1px solid #e1e7e8;background:#fff;color:#71818a;font-size:11px}.client-demo-footer span{display:flex;gap:7px;align-items:center}.client-demo-footer span svg{color:#24816e}.client-demo-footer button{border:0;background:transparent;color:#176b82;font-weight:700;cursor:pointer}
+@media(max-width:680px){.client-demo-overlay{padding:8px}.client-demo-panel{max-height:94vh;border-radius:15px}.client-demo-header{padding:20px}.client-demo-content{padding:17px}.client-demo-trust{padding:11px 18px}.client-demo-tabs{padding:10px 12px 0}.copilot-snapshot{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-document-fields{grid-template-columns:1fr}.capability-row{flex-direction:column;gap:4px}.capability-row small{max-width:none;text-align:left}.client-demo-footer{padding:13px 18px}.client-demo-launcher{right:12px;bottom:12px}}
