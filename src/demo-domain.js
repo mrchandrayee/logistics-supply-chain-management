@@ -10,8 +10,8 @@ export function nextRecordId(prefix, rows = []) {
 export function matchesRegion(row, country) {
   if (!country || country === "All Countries") return true;
   const text = Object.values(row || {}).join(" ").toLowerCase();
-  if (country === "India") return /(india|, in\b|inr|₹|\+91)/i.test(text);
-  if (country === "UAE") return /(uae|dubai|abu dhabi|aed|\+971)/i.test(text);
+  if (country === "India") return /(india|, in\b|inr|₹|\+91|mundra|bengaluru|pune|hyderabad|dahej|chennai)/i.test(text);
+  if (country === "UAE") return /(uae|dubai|jebel ali|abu dhabi|sharjah|aed|\+971)/i.test(text);
   return true;
 }
 
