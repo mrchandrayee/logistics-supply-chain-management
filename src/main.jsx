@@ -288,84 +288,65 @@ function Metric({label,value,change,icon:Icon,tone="blue",foot}) {
   return <div className="metric-card"><div className="metric-top"><span>{label}</span><div className={`metric-icon ${tone}`}><Icon size={18}/></div></div><div className="metric-value">{value}</div><div className="metric-foot"><span className={change?.startsWith("-")?"negative":"positive"}>{change}</span><span>{foot}</span></div></div>
 }
 function Dashboard({data,onNavigate,notify}) {
-  const shipmentCount=data.Shipments.length;
-  const delayed=data.Shipments.filter(s=>s.status==="Delayed").length;
-  const orderCount=data.Orders.length;
   const lanes=[
-    {code:"IN-WEST / IN-SOUTH",name:"Mundra → Bengaluru",volume:"18 MT",state:"IN TRANSIT",progress:72,accent:"blue",eta:"16:30 IST"},
-    {code:"UAE / DOMESTIC",name:"Jebel Ali → Abu Dhabi",volume:"12 pallets",state:"ON SCHEDULE",progress:84,accent:"cyan",eta:"14:15 GST"},
-    {code:"IN-WEST / IN-CENTRAL",name:"Pune → Hyderabad",volume:"2 units",state:"DELAYED",progress:46,accent:"orange",eta:"Tomorrow · 09:00"}
+    {id:"SHP-88291",route:"Mundra",destination:"Bengaluru",cargo:"Industrial chemicals · 18 MT",eta:"16:30",progress:72,status:"IN TRANSIT",tone:"blue"},
+    {id:"SHP-88290",route:"Jebel Ali",destination:"Abu Dhabi",cargo:"Palletized goods · 12 pallets",eta:"14:15",progress:84,status:"ON SCHEDULE",tone:"cyan"},
+    {id:"SHP-88289",route:"Pune",destination:"Hyderabad",cargo:"Heavy equipment · 2 units",eta:"09:00 +1D",progress:46,status:"DELAYED",tone:"orange"}
   ];
-  return <div className="industrial-dashboard">
-    <div className="idash-masthead">
-      <div className="idash-title">
-        <div className="idash-kicker"><span/> IAPFSAI TECHNOLOGIES <i/> NETWORK INTELLIGENCE <i/> 08 DEC 2026</div>
-        <h1>Supply chain,<br/><em>in motion.</em></h1>
-        <p>One operating picture across commerce, freight, inventory and financial performance.</p>
-      </div>
-      <div className="idash-actions">
-        <button className="idash-quiet" onClick={()=>notify("Management report prepared in demo mode")}><Download size={15}/> Export brief</button>
-        <button className="idash-primary" onClick={()=>onNavigate("Orders")}><Plus size={16}/> New order</button>
-      </div>
-      <div className="idash-index"><b>01</b><span>EXECUTIVE<br/>OVERVIEW</span></div>
+  return <div className="industrial-dashboard-v2">
+    <div className="industrial-page-top">
+      <div><div className="industrial-overline"><span/> IAPFSAI / LOGISTICS INTELLIGENCE <i/> TUESDAY, 08 DECEMBER 2026</div><h1>Network <em>command.</em></h1><p>Operational intelligence for every order, asset and movement.</p></div>
+      <div className="industrial-page-actions"><button className="industrial-btn-ghost" onClick={()=>notify("Network report prepared in demo mode")}><Download size={15}/> Export brief</button><button className="industrial-btn-solid" onClick={()=>onNavigate("Orders")}><Plus size={16}/> Create order</button></div>
     </div>
 
-    <section className="idash-command">
-      <div className="idash-command-label"><span className="idash-live-dot"/> NETWORK PULSE <span className="idash-command-rule"/></div>
-      <div className="idash-command-main">
-        <div><small>OPERATING FOOTPRINT</small><b>India <i/> UAE</b></div>
-        <div><small>ACTIVE SHIPMENTS</small><b>{shipmentCount+82}<span> / 86 planned</span></b></div>
-        <div><small>OPEN EXCEPTIONS</small><b className="idash-alert-value">{delayed+3}<span> require attention</span></b></div>
-        <button onClick={()=>onNavigate("Control Tower")}>ENTER CONTROL TOWER <ArrowUpRight size={15}/></button>
+    <section className="industrial-hero">
+      <div className="industrial-hero-copy">
+        <div className="industrial-hero-tag"><span/> NETWORK STATUS <b>OPERATIONAL</b></div>
+        <div className="industrial-hero-index">01 <span>/ 04</span></div>
+        <h2>Movement<br/>without <i>blind spots.</i></h2>
+        <p>A single operating picture across freight, fulfilment, inventory and commercial performance.</p>
+        <button onClick={()=>onNavigate("Control Tower")}>OPEN CONTROL TOWER <ArrowUpRight size={16}/></button>
+        <div className="industrial-hero-foot"><span>INDIA <b>04 HUBS</b></span><span>UAE <b>02 HUBS</b></span><span>DEMO NETWORK <b>CONNECTED</b></span></div>
+      </div>
+      <div className="industrial-route-visual">
+        <div className="industrial-route-top"><span>NETWORK TOPOLOGY / ILLUSTRATIVE</span><span><i/> LIVE SAMPLE</span></div>
+        <svg className="industrial-route-svg" viewBox="0 0 640 390" role="img" aria-label="Illustrative India and UAE logistics network route diagram">
+          <defs><pattern id="industrialGrid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M 28 0 L 0 0 0 28" fill="none" stroke="#ffffff" strokeOpacity=".08" strokeWidth="1"/></pattern><linearGradient id="industrialRouteGlow" x1="0" x2="1"><stop offset="0" stopColor="#2e8de0"/><stop offset="1" stopColor="#64c9c4"/></linearGradient></defs>
+          <rect width="640" height="390" fill="url(#industrialGrid)"/>
+          <path d="M85 285 C150 235 180 205 245 230 S350 300 420 195 S520 120 570 95" fill="none" stroke="#ffffff" strokeOpacity=".17" strokeWidth="1.5" strokeDasharray="4 8"/>
+          <path d="M110 90 C175 145 200 190 245 230 S375 280 460 300" fill="none" stroke="#ffffff" strokeOpacity=".14" strokeWidth="1.5" strokeDasharray="4 8"/>
+          <path d="M85 285 C150 235 180 205 245 230 S350 300 420 195 S520 120 570 95" fill="none" stroke="url(#industrialRouteGlow)" strokeWidth="3" strokeLinecap="round"/>
+          <path d="M110 90 C175 145 200 190 245 230 S375 280 460 300" fill="none" stroke="#e8a45d" strokeWidth="2" strokeLinecap="round" strokeDasharray="5 7"/>
+          {[{x:85,y:285,t:"MUNDRA",s:"WEST PORT"},{x:245,y:230,t:"PUNE",s:"INLAND HUB"},{x:420,y:195,t:"BENGALURU",s:"SOUTH HUB"},{x:570,y:95,t:"HYDERABAD",s:"DESTINATION"},{x:110,y:90,t:"JEBEL ALI",s:"UAE PORT"},{x:460,y:300,t:"ABU DHABI",s:"UAE HUB"}].map((p,i)=><g key={p.t}><circle cx={p.x} cy={p.y} r="12" fill={i===2?"#62c9c3":i===4?"#e8a45d":"#17394b"} stroke={i===4?"#e8a45d":"#6fcbd0"} strokeWidth="1.5"/><circle cx={p.x} cy={p.y} r="3" fill="#fff"/><text x={p.x+16} y={p.y-8} fill="#f1f4f1" fontSize="10" fontFamily="DM Mono" letterSpacing="1.2">{p.t}</text><text x={p.x+16} y={p.y+7} fill="#91a9b2" fontSize="7" fontFamily="DM Mono" letterSpacing="1">{p.s}</text></g>)}
+          <g transform="translate(350 82)"><rect width="105" height="42" fill="#f3f0e7"/><text x="10" y="16" fill="#263f50" fontSize="8" fontFamily="DM Mono">ACTIVE MOVES</text><text x="10" y="33" fill="#1769d2" fontSize="16" fontWeight="700" fontFamily="Space Grotesk">086</text></g>
+        </svg>
+        <div className="industrial-route-legend"><span><i className="route-blue"/> INDIA CORRIDOR</span><span><i className="route-orange"/> UAE CORRIDOR</span><span>SCHEMATIC · NOT LIVE GPS</span></div>
       </div>
     </section>
 
-    <section className="idash-metrics" aria-label="Executive performance indicators">
-      <article className="idash-metric idash-metric-featured"><div className="idash-metric-head"><span>01 / COMMERCIAL</span><ClipboardList size={17}/></div><small>TOTAL ORDERS</small><strong>1,284</strong><div className="idash-metric-foot"><b>+12.8%</b><span>month on month</span></div><div className="idash-sparkline"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div></article>
-      <article className="idash-metric"><div className="idash-metric-head"><span>02 / LOGISTICS</span><Truck size={17}/></div><small>ACTIVE SHIPMENTS</small><strong>86</strong><div className="idash-metric-foot"><b>+8.2%</b><span>week on week</span></div><div className="idash-mini-track"><i style={{width:"72%"}}/></div></article>
-      <article className="idash-metric"><div className="idash-metric-head"><span>03 / INVENTORY</span><Boxes size={17}/></div><small>INVENTORY VALUE</small><strong>₹4.82<sup>Cr</sup></strong><div className="idash-metric-foot"><b>+4.6%</b><span>across 4 locations</span></div><div className="idash-mini-track green"><i style={{width:"64%"}}/></div></article>
-      <article className="idash-metric"><div className="idash-metric-head"><span>04 / FINANCE</span><CircleDollarSign size={17}/></div><small>REVENUE · MTD</small><strong>₹2.46<sup>Cr</sup></strong><div className="idash-metric-foot"><b>+18.4%</b><span>month to date</span></div><div className="idash-mini-track orange"><i style={{width:"81%"}}/></div></article>
+    <section className="industrial-kpi-rail">
+      <article><span>01 <i/> COMMERCIAL</span><small>ORDERS PROCESSED</small><strong>1,284</strong><b>+12.8% <em>vs last month</em></b></article>
+      <article><span>02 <i/> MOVEMENT</span><small>ACTIVE SHIPMENTS</small><strong>86</strong><b>+8.2% <em>vs last week</em></b></article>
+      <article><span>03 <i/> INVENTORY</span><small>NETWORK STOCK VALUE</small><strong>₹4.82<sup>Cr</sup></strong><b>+4.6% <em>across 4 locations</em></b></article>
+      <article><span>04 <i/> FINANCIAL</span><small>REVENUE · MTD</small><strong>₹2.46<sup>Cr</sup></strong><b>+18.4% <em>month to date</em></b></article>
     </section>
 
-    <section className="idash-analysis">
-      <article className="idash-panel idash-revenue">
-        <div className="idash-panel-head"><div><span>PERFORMANCE / 2026</span><h2>Commercial throughput</h2><p>Revenue and order volume across the operating network</p></div><button onClick={()=>onNavigate("Analytics & Reports")}>FULL ANALYSIS <ArrowUpRight size={14}/></button></div>
-        <div className="idash-chart-legend"><span><i className="legend-revenue"/> REVENUE</span><span><i className="legend-orders"/> ORDER VOLUME</span><small>ILLUSTRATIVE MONTHLY INDEX</small></div>
-        <div className="idash-chart">
-          <div className="idash-ylabels"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
-          <div className="idash-chart-plot">
-            <div className="idash-gridline"/><div className="idash-gridline"/><div className="idash-gridline"/><div className="idash-gridline"/>
-            {[["JUN",44,28],["JUL",57,37],["AUG",48,32],["SEP",68,45],["OCT",61,40],["NOV",83,58],["DEC",92,65]].map(([m,a,b])=><div className="idash-bar-group" key={m}><div className="idash-bars"><i style={{height:a+"%"}}/><i style={{height:b+"%"}}/></div><span>{m}</span></div>)}
-          </div>
-        </div>
-        <div className="idash-revenue-foot"><div><small>REVENUE THIS MONTH</small><b>₹2,46,80,500</b></div><div><small>ORDER VOLUME</small><b>1,284</b></div><div><small>AVERAGE ORDER</small><b>₹19,221</b></div></div>
+    <section className="industrial-content-grid">
+      <article className="industrial-module industrial-movement">
+        <div className="industrial-module-head"><div><span>OPERATIONS / 01</span><h3>Movement register</h3><p>Priority consignments across active corridors</p></div><button onClick={()=>onNavigate("Shipments")}>VIEW ALL <ArrowUpRight size={14}/></button></div>
+        <div className="industrial-lane-head"><span>REFERENCE / ROUTE</span><span>PROGRESS</span><span>ETA</span><span>STATE</span></div>
+        {lanes.map(l=><div className="industrial-lane-row" key={l.id}><div><b>{l.id}</b><strong>{l.route} <i>→</i> {l.destination}</strong><small>{l.cargo}</small></div><div className="industrial-progress"><span>{l.progress}%</span><i><b className={l.tone} style={{width:l.progress+"%"}}/></i></div><time>{l.eta}</time><span className={"industrial-state "+l.tone}>{l.status}</span></div>)}
+        <button className="industrial-module-foot" onClick={()=>onNavigate("Loads & Dispatch")}>OPEN DISPATCH REGISTER <ArrowUpRight size={14}/></button>
       </article>
-      <article className="idash-panel idash-shipment-health">
-        <div className="idash-panel-head"><div><span>NETWORK / LIVE SAMPLE</span><h2>Shipment health</h2><p>Current distribution by milestone</p></div><button className="idash-icon-link" onClick={()=>onNavigate("Shipments")}><ArrowUpRight size={16}/></button></div>
-        <div className="idash-health-total"><strong>86</strong><span>SHIPMENTS<br/>IN NETWORK</span></div>
-        <div className="idash-health-bars">
-          {[["Delivered",32,"#62a88b"],["In transit",38,"#2879cf"],["Pending",12,"#e2aa51"],["Delayed",4,"#e4774e"]].map(([n,v,c])=><div className="idash-health-row" key={n}><span><i style={{background:c}}/>{n}</span><b>{v}</b><div><i style={{width:(v/86*100)+"%",background:c}}/></div></div>)}
-        </div>
-        <button className="idash-text-link" onClick={()=>onNavigate("Control Tower")}>VIEW NETWORK STATUS <ArrowUpRight size={14}/></button>
+      <article className="industrial-module industrial-exceptions">
+        <div className="industrial-module-head"><div><span>RISK & RESPONSE / 02</span><h3>Exception desk</h3><p>Items requiring an operational decision</p></div><b>04 OPEN</b></div>
+        <button onClick={()=>onNavigate("Shipments")}><i className="industrial-risk high"><AlertTriangle size={16}/></i><span><strong>Shipment running behind</strong><small>SHP-88289 · Pune → Hyderabad</small></span><ArrowUpRight size={14}/></button>
+        <button onClick={()=>onNavigate("Orders")}><i className="industrial-risk medium"><Clock3 size={16}/></i><span><strong>Commercial approval pending</strong><small>ORD-2026-1046 · ₹3.20L</small></span><ArrowUpRight size={14}/></button>
+        <button onClick={()=>onNavigate("Invoices & Payments")}><i className="industrial-risk low"><Wallet size={16}/></i><span><strong>Supplier invoice overdue</strong><small>INV-26088 · NorthStar Chemicals</small></span><ArrowUpRight size={14}/></button>
+        <button onClick={()=>onNavigate("Inventory")}><i className="industrial-risk medium"><Boxes size={16}/></i><span><strong>Replenishment threshold reached</strong><small>Polymer Resin B · Dahej WH-02</small></span><ArrowUpRight size={14}/></button>
       </article>
     </section>
-
-    <section className="idash-operations">
-      <article className="idash-panel idash-lanes">
-        <div className="idash-panel-head"><div><span>TRANSPORT / MOVEMENT REGISTER</span><h2>Priority shipment lanes</h2><p>Selected movements requiring operational visibility</p></div><button onClick={()=>onNavigate("Shipments")}>ALL SHIPMENTS <ArrowUpRight size={14}/></button></div>
-        <div className="idash-lane-list">{lanes.map((lane,i)=><div className="idash-lane" key={lane.name}><div className="idash-lane-index">0{i+1}</div><div className="idash-lane-route"><small>{lane.code}</small><b>{lane.name}</b><span>{lane.volume} <i/> ROAD FREIGHT</span></div><div className="idash-lane-progress"><div><span>{lane.state}</span><b>{lane.progress}%</b></div><i><span className={lane.accent} style={{width:lane.progress+"%"}}/></i></div><div className="idash-lane-eta"><small>EST. ARRIVAL</small><b>{lane.eta}</b></div><button className="idash-row-open" onClick={()=>onNavigate("Shipments")}><ArrowUpRight size={15}/></button></div>)}</div>
-      </article>
-      <article className="idash-panel idash-attention">
-        <div className="idash-panel-head"><div><span>EXCEPTIONS / ACTION QUEUE</span><h2>Needs attention</h2><p>Priority actions across operations</p></div><b className="idash-open-count">04 OPEN</b></div>
-        <div className="idash-alert-list">
-          <button onClick={()=>onNavigate("Shipments")}><i className="alert-orange"><AlertTriangle size={15}/></i><span><b>Shipment delayed</b><small>SHP-88289 · Pune → Hyderabad</small></span><ArrowUpRight size={14}/></button>
-          <button onClick={()=>onNavigate("Orders")}><i className="alert-amber"><Clock3 size={15}/></i><span><b>Approval required</b><small>ORD-2026-1046 · ₹3.20L</small></span><ArrowUpRight size={14}/></button>
-          <button onClick={()=>onNavigate("Invoices & Payments")}><i className="alert-blue"><Wallet size={15}/></i><span><b>Invoice overdue</b><small>INV-26088 · NorthStar Chemicals</small></span><ArrowUpRight size={14}/></button>
-          <button onClick={()=>onNavigate("Inventory")}><i className="alert-green"><Boxes size={15}/></i><span><b>Stock below threshold</b><small>Polymer Resin B · Dahej WH-02</small></span><ArrowUpRight size={14}/></button>
-        </div>
-      </article>
-    </section>
-    <div className="idash-footerline"><span>IAPFSAI / LOGISTICS CLOUD</span><span>EXECUTIVE DATA VIEW <i/> FICTIONAL DEMO DATA</span><span>INDIA · UAE</span></div>
+    <div className="industrial-disclaimer"><span>IAPFSAI TECHNOLOGIES / LOGISTICS CLOUD</span><span>DEMONSTRATION ENVIRONMENT · FICTIONAL SAMPLE DATA</span><span>INDIA / UAE NETWORK</span></div>
   </div>
 }
 function Status({status}){return <span className={`status ${statusClass(status)}`}><i/>{status}</span>}
