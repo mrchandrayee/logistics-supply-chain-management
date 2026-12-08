@@ -5,6 +5,7 @@ import {
   Layers3, CheckCircle2, AlertTriangle, ArrowUpRight, Upload, ShieldCheck,
   Truck, Package, Warehouse, Wallet, Globe2, ClipboardList, BrainCircuit
 } from "lucide-react";
+import { runConnectedScenario, advanceDemoShipment } from "./demo-workflow.js";
 import "./premium-demo.css";
 import "./client-demo-center.css";
 
@@ -64,7 +65,10 @@ function DemoCenter() {
   const [docRef, setDocRef] = useState("");
   const [docNote, setDocNote] = useState("");
   const [reviewed, setReviewed] = useState(false);
-  const data = useMemo(readDemoData, [open, tab, reviewed]);
+  const [workflowRun, setWorkflowRun] = useState(0);
+  const [workflowResult, setWorkflowResult] = useState(null);
+  const [shipmentId, setShipmentId] = useState("");
+  const data = useMemo(readDemoData, [open, tab, reviewed, workflowRun]);
   const stats = useMemo(() => {
     const shipments=data.Shipments||[], inventory=data.Inventory||[], invoices=data.Invoices||[], orders=data.Orders||[];
     return {
@@ -93,6 +97,20 @@ function DemoCenter() {
     setAnswer(result);
   };
   const chooseFile = e => { const f=e.target.files?.[0]; if(f){setFileName(f.name);setReviewed(false);setDocNote("File selected locally. No upload or OCR service is connected.");} };
+  const runWorkflow = () => {
+    const { data: next, event } = runConnectedScenario(readDemoData());
+    try { localStorage.setItem("iapfsai-logistics-demo-v1", JSON.stringify(next)); } catch {}
+    window.dispatchEvent(new CustomEvent("iapfsai-demo-data-updated", { detail: next }));
+    setWorkflowResult(event);
+    setShipmentId(event.links.shipment);
+    setWorkflowRun(v => v + 1);
+  };
+  const advanceShipment = milestone => {
+    const next = advanceDemoShipment(readDemoData(), shipmentId, milestone);
+    try { localStorage.setItem("iapfsai-logistics-demo-v1", JSON.stringify(next)); } catch {}
+    window.dispatchEvent(new CustomEvent("iapfsai-demo-data-updated", { detail: next }));
+    setWorkflowRun(v => v + 1);
+  };
   const close = () => { setOpen(false); setAnswer(""); };
   return <>
     <button className="demo-guide-launcher client-demo-launcher" onClick={()=>setOpen(true)}><Sparkles size={17}/> Client Demo Lab <ArrowUpRight size={15}/></button>
@@ -103,13 +121,22 @@ function DemoCenter() {
           <button className="icon-btn" onClick={close} aria-label="Close demo lab"><X size={19}/></button>
         </header>
         <div className="client-demo-trust"><ShieldCheck size={16}/><span>Transparent demo: sample records are browser-local. No live GPS, external OCR, payment processing or production user accounts are connected.</span></div>
-        <nav className="client-demo-tabs">{["Journey","AI Copilot","Document Intake","Capability Map"].map(t=><button key={t} className={tab===t?"active":""} onClick={()=>setTab(t)}>{t}</button>)}</nav>
+        <nav className="client-demo-tabs">{["Journey","Connected Workflow","AI Copilot","Document Intake","Capability Map"].map(t=><button key={t} className={tab===t?"active":""} onClick={()=>setTab(t)}>{t}</button>)}</nav>
         <div className="client-demo-content">
           {tab==="Journey" && <div className="demo-journey">
             <div className="demo-step-count">GUIDED CLIENT WALKTHROUGH <b>0{step+1} / 0{steps.length}</b></div>
             <div className="demo-step-progress"><i style={{width:`${(step+1)/steps.length*100}%`}}/></div>
             <div className="demo-step-card"><span className="demo-step-icon"><PlayCircle size={23}/></span><h3>{steps[step].title}</h3><p>{steps[step].body}</p><div className="demo-hint">{steps[step].hint}</div></div>
             <div className="demo-journey-actions"><button className="btn secondary" disabled={step===0} onClick={()=>setStep(v=>Math.max(0,v-1))}><ChevronLeft size={15}/> Previous</button><button className="btn primary" onClick={()=>step===steps.length-1?setTab("Capability Map"):setStep(v=>Math.min(steps.length-1,v+1))}>{step===steps.length-1?"View capability map":"Next step"} <ChevronRight size={15}/></button></div>
+          </div>}
+          {tab==="Connected Workflow" && <div className="demo-connected-flow">
+            <div className="capability-summary"><Truck size={22}/><div><h3>End-to-end logistics scenario</h3><p>Run one transaction through commercial, procurement, warehouse, transport, document and finance workspaces. All records are created in this browser sandbox.</p></div></div>
+            <div className="connected-flow-steps">{[["01","Customer enquiry","Enquiries"],["02","Quotation & approval","Quotations"],["03","Sales order","Orders"],["04","Supplier purchase order","Procurement"],["05","Stock reservation","Inventory"],["06","Warehouse pick & stage","Warehouse tasks"],["07","Load & dispatch","Loads & Dispatch"],["08","Shipment & fleet assignment","Shipments / Fleet"],["09","POD document review","Documents"],["10","Customer invoice","Invoices & Payments"],["11","Carrier settlement","Settlements"]].map(([n,label,area])=><div key={n}><b>{n}</b><span>{label}</span><small>{area}</small></div>)}</div>
+            <button className="btn primary" onClick={runWorkflow}><PlayCircle size={16}/> Run complete connected scenario</button>
+            {workflowResult&&<div className="connected-result"><b><CheckCircle2 size={17}/> Scenario created successfully</b><p>Linked demo records have been written to the shared workspace dataset. Open each module in the sidebar to inspect the same record references.</p><div className="connected-links">{Object.entries(workflowResult.links).map(([key,value])=><span key={key}><small>{key}</small><b>{value}</b></span>)}</div>
+              <div className="milestone-simulator"><b>Shipment milestone simulator · {shipmentId}</b><p>Advance the demo shipment. Delivery updates the linked order, POD status, invoice and vehicle availability.</p><div>{["Picked Up","In Transit","Arrived at Destination","Delivered"].map(m=><button key={m} onClick={()=>advanceShipment(m)}>{m}</button>)}</div></div>
+            </div>}
+            <div className="capability-note"><ShieldCheck size={17}/><span>Sandbox simulation only: no live GPS device, payment gateway, OCR vendor, ERP or messaging provider is called. Financial records are workflow examples; no money is moved.</span></div>
           </div>}
           {tab==="AI Copilot" && <div className="demo-copilot">
             <div className="copilot-intro"><span><Bot size={22}/></span><div><h3>Operations Copilot</h3><p>Ask a question about this browser's sample operations dataset.</p></div></div>
