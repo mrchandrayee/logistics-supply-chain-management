@@ -19,15 +19,15 @@ import "./DemoGuide.jsx";
 
 const initialData = {
   Orders: [
-    {id:"ORD-2026-1048", customer:"Apex Industrial Supplies", type:"Chemical Supply", origin:"Mundra, IN", destination:"Bengaluru, IN", amount:"₹8,45,000", status:"In Transit", date:"08 Dec 2026", owner:"Rahul Mehta"},
-    {id:"ORD-2026-1047", customer:"IAPFSAI Technologies", type:"Bulk Freight", origin:"Jebel Ali, UAE", destination:"Abu Dhabi, UAE", amount:"AED 42,500", status:"Confirmed", date:"08 Dec 2026", owner:"Sara Khan"},
+    {id:"ORD-2026-1048", customer:"Meridian Industrial Trading", type:"Chemical Supply", origin:"Mundra, IN", destination:"Bengaluru, IN", amount:"₹8,45,000", status:"In Transit", date:"08 Dec 2026", owner:"Rahul Mehta"},
+    {id:"ORD-2026-1047", customer:"Northstar Infrastructure Group", type:"Bulk Freight", origin:"Jebel Ali, UAE", destination:"Abu Dhabi, UAE", amount:"AED 42,500", status:"Confirmed", date:"08 Dec 2026", owner:"Sara Khan"},
     {id:"ORD-2026-1046", customer:"BuildCore Projects", type:"Heavy Equipment", origin:"Pune, IN", destination:"Hyderabad, IN", amount:"₹3,20,000", status:"Pending Approval", date:"07 Dec 2026", owner:"Arjun Rao"},
     {id:"ORD-2026-1045", customer:"NorthStar Chemicals", type:"Chemical Supply", origin:"Dahej, IN", destination:"Chennai, IN", amount:"₹12,80,000", status:"Delivered", date:"06 Dec 2026", owner:"Rahul Mehta"},
     {id:"ORD-2026-1044", customer:"Gulf Materials LLC", type:"Warehouse + Freight", origin:"Dubai, UAE", destination:"Sharjah, UAE", amount:"AED 18,750", status:"Processing", date:"05 Dec 2026", owner:"Sara Khan"}
   ],
   Shipments: [
-    {id:"SHP-88291", customer:"Apex Industrial Supplies", route:"Mundra → Bengaluru", vehicle:"KA-51-MH-4821", carrier:"BlueRoute Logistics", eta:"Today, 16:30", status:"In Transit", progress:72},
-    {id:"SHP-88290", customer:"IAPFSAI Technologies", route:"Jebel Ali → Abu Dhabi", vehicle:"DXB-TR-2198", carrier:"DesertLine Transport", eta:"Today, 14:15", status:"On Schedule", progress:84},
+    {id:"SHP-88291", customer:"Meridian Industrial Trading", route:"Mundra → Bengaluru", vehicle:"KA-51-MH-4821", carrier:"BlueRoute Logistics", eta:"Today, 16:30", status:"In Transit", progress:72},
+    {id:"SHP-88290", customer:"Northstar Infrastructure Group", route:"Jebel Ali → Abu Dhabi", vehicle:"DXB-TR-2198", carrier:"DesertLine Transport", eta:"Today, 14:15", status:"On Schedule", progress:84},
     {id:"SHP-88289", customer:"BuildCore Projects", route:"Pune → Hyderabad", vehicle:"MH-12-AX-0912", carrier:"Prime Haulage", eta:"Tomorrow, 09:00", status:"Delayed", progress:46},
     {id:"SHP-88288", customer:"NorthStar Chemicals", route:"Dahej → Chennai", vehicle:"GJ-05-RS-2281", carrier:"WestLink Cargo", eta:"Delivered", status:"Delivered", progress:100}
   ],
@@ -55,8 +55,8 @@ const initialData = {
     {id:"GJ-05-RS-2281", name:"Ashok Leyland · 20T", driver:"Suresh Parmar", carrier:"WestLink Cargo", location:"Chennai, Tamil Nadu", status:"Maintenance"}
   ],
   Customers: [
-    {id:"CUS-001", name:"Apex Industrial Supplies", contact:"procurement@apex.example", country:"India", orders:"28", status:"Active"},
-    {id:"CUS-002", name:"IAPFSAI Technologies", contact:"ops@iapfsai.example", country:"UAE", orders:"16", status:"Active"},
+    {id:"CUS-001", name:"Meridian Industrial Trading", contact:"sourcing@meridian.example", country:"India", orders:"28", status:"Active"},
+    {id:"CUS-002", name:"Northstar Infrastructure Group", contact:"operations@northstar.example", country:"UAE", orders:"16", status:"Active"},
     {id:"CUS-003", name:"BuildCore Projects", contact:"sourcing@buildcore.example", country:"India", orders:"9", status:"Active"},
     {id:"CUS-004", name:"Gulf Materials LLC", contact:"supply@gulfmaterials.example", country:"UAE", orders:"12", status:"Review"}
   ],
@@ -72,15 +72,15 @@ const initialData = {
     {id:"PO-6106", supplier:"WestLink Cargo", item:"Freight service · 6 trips", value:"₹2,10,000", date:"06 Dec 2026", status:"Received"}
   ],
   Invoices: [
-    {id:"INV-26091", party:"Apex Industrial Supplies", type:"Receivable", amount:"₹8,45,000", due:"15 Dec 2026", status:"Partially Paid"},
+    {id:"INV-26091", party:"Meridian Industrial Trading", type:"Receivable", amount:"₹8,45,000", due:"15 Dec 2026", status:"Partially Paid"},
     {id:"INV-26090", party:"BlueRoute Logistics", type:"Payable", amount:"₹1,24,000", due:"12 Dec 2026", status:"Pending"},
-    {id:"INV-26089", party:"IAPFSAI Technologies", type:"Receivable", amount:"AED 42,500", due:"18 Dec 2026", status:"Paid"},
+    {id:"INV-26089", party:"Northstar Infrastructure Group", type:"Receivable", amount:"AED 42,500", due:"18 Dec 2026", status:"Paid"},
     {id:"INV-26088", party:"NorthStar Chemicals", type:"Payable", amount:"₹4,80,000", due:"10 Dec 2026", status:"Overdue"}
   ],
   Quotations: [
     {id:"QT-4308", customer:"BuildCore Projects", service:"Heavy equipment movement", value:"₹3,20,000", valid:"12 Dec 2026", status:"Awaiting Response"},
     {id:"QT-4307", customer:"Gulf Materials LLC", service:"Warehouse + local freight", value:"AED 18,750", valid:"14 Dec 2026", status:"Sent"},
-    {id:"QT-4306", customer:"Apex Industrial Supplies", service:"Chemical freight", value:"₹1,85,000", valid:"11 Dec 2026", status:"Accepted"}
+    {id:"QT-4306", customer:"Meridian Industrial Trading", service:"Chemical freight", value:"₹1,85,000", valid:"11 Dec 2026", status:"Accepted"}
   ],
   Drivers: [
     {id:"DRV-101", name:"Ramesh Kumar", phone:"+91 98XXXXXX21", vehicle:"KA-51-MH-4821", trips:"12", status:"On Trip"},
@@ -89,7 +89,7 @@ const initialData = {
   ],
   Enquiries: [
     {id:"ENQ-921", customer:"BuildCore Projects", requirement:"2 heavy equipment units · Pune to Hyderabad", received:"Today, 09:42", status:"New"},
-    {id:"ENQ-920", customer:"Apex Industrial Supplies", requirement:"18 MT chemical freight · Mundra to Bengaluru", received:"Yesterday", status:"Quoted"},
+    {id:"ENQ-920", customer:"Meridian Industrial Trading", requirement:"18 MT chemical freight · Mundra to Bengaluru", received:"Yesterday", status:"Quoted"},
     {id:"ENQ-919", customer:"Gulf Materials LLC", requirement:"Warehouse storage · 3 months", received:"06 Dec 2026", status:"In Review"}
   ],
   Documents: [
@@ -231,6 +231,7 @@ function App(){
     role==="Warehouse Manager" ? ["Dashboard","Inventory","Warehouses","Orders","Documents","Settings"] :
     role==="Dispatcher" ? ["Dashboard","Control Tower","Shipments","Loads & Dispatch","Fleet","Drivers","Documents","Settings"] :
     role==="Finance Manager" ? ["Dashboard","Invoices & Payments","Settlements","Analytics & Reports","Documents","Settings"] :
+    role==="Operations Manager" ? ["Dashboard","Control Tower","Analytics & Reports","Enquiries","Quotations","Orders","Customers","Suppliers","Procurement","Shipments","Loads & Dispatch","Fleet","Drivers","Inventory","Warehouses","Documents","Settings"] :
     menu.flatMap(s=>s.items.map(i=>i[0]));
   const visibleMenu=menu.map(section=>({...section,items:section.items.filter(i=>currentRole.includes(i[0]))})).filter(s=>s.items.length);
 
@@ -240,11 +241,11 @@ function App(){
     {mobileNav && <div className="mobile-scrim" onClick={()=>setMobileNav(false)} />}
     <aside className={`sidebar ${sidebarOpen?"":"collapsed"} ${mobileNav?"mobile-open":""}`}>
       <div className="brand-row">
-        <div className="brand-mark"><img src="/iapfsai-logo.svg" alt="IAPFSAI Technologies" /></div>
+        <div className="brand-mark"><img src="/iapfsai-logo.svg" alt="Northstar Infrastructure Group" /></div>
         {sidebarOpen && <div className="brand-copy"><b>IAPFSAI</b><span>LOGISTICS CLOUD</span></div>}
         <button className="icon-btn collapse-btn" onClick={()=>setSidebarOpen(!sidebarOpen)} title="Toggle sidebar">{sidebarOpen?<PanelLeftClose size={17}/>:<PanelLeftOpen size={17}/>}</button>
       </div>
-      <div className="workspace-switch"><div className="workspace-icon"><Building2 size={17}/></div>{sidebarOpen&&<><div className="workspace-text"><b>IAPFSAI Technologies</b><span>Enterprise Workspace</span></div><ChevronDown size={15}/></>}</div>
+      <div className="workspace-switch"><div className="workspace-icon"><Building2 size={17}/></div>{sidebarOpen&&<><div className="workspace-text"><b>Northstar Infrastructure Group</b><span>Enterprise Workspace</span></div><ChevronDown size={15}/></>}</div>
       <nav className="nav-list">
         {visibleMenu.map(group=><div className="nav-group" key={group.section}>
           {sidebarOpen&&<div className="nav-label">{group.section}</div>}
@@ -254,7 +255,7 @@ function App(){
           </button>)}
         </div>)}
       </nav>
-      {sidebarOpen&&<div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need assistance?</b><p>Explore the demo workspace and test the workflows.</p><button onClick={()=>notify("Demo guide: use the sidebar, create records and open any row for details.")}>Open demo guide <ArrowUpRight size={13}/></button></div><div className="sidebar-foot">IAPFSAI Technologies · Demo v1.0</div></div>}
+      {sidebarOpen&&<div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Need assistance?</b><p>Explore the demo workspace and test the workflows.</p><button onClick={()=>notify("Demo guide: use the sidebar, create records and open any row for details.")}>Open demo guide <ArrowUpRight size={13}/></button></div><div className="sidebar-foot">Northstar Infrastructure Group · Demo v1.0</div></div>}
     </aside>
 
     <main className="main-area">
@@ -440,7 +441,7 @@ function UsersRoles({role,setRole,notify}) {
   return <div><PageHeading title="Users & Roles" eyebrow="ADMINISTRATION / ACCESS CONTROL" description="Manage demo users and preview role-specific workspaces." actions={<button className="btn primary" onClick={()=>notify("Invite user form is available in production scope") }><Plus size={15}/> Invite user</button>}/><div className="role-preview"><div><ShieldCheck size={24}/><div><b>Role-based access preview</b><span>Switch roles from the profile menu to see a different navigation experience.</span></div></div><select value={role} onChange={e=>setRole(e.target.value)}><option>Group Admin</option><option>Operations Manager</option><option>Dispatcher</option><option>Warehouse Manager</option><option>Finance Manager</option><option>Customer</option><option>Driver</option></select></div><div className="panel table-panel"><div className="panel-head"><div><h3>Workspace users</h3><p>Sample user directory</p></div></div><div className="table-wrap"><table><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th/></tr></thead><tbody>{users.map(u=><tr key={u[1]}><td><b>{u[0]}</b></td><td>{u[1]}</td><td>{u[2]}</td><td><Status status={u[3]}/></td><td><button className="icon-btn" onClick={()=>notify(`User ${u[0]} selected`)}><MoreHorizontal size={17}/></button></td></tr>)}</tbody></table></div></div></div>
 }
 function SettingsPage({country,setCountry,notify}) {
-  return <div><PageHeading title="Workspace Settings" eyebrow="ADMINISTRATION / CONFIGURATION" description="Configure demo workspace preferences and regional settings."/><div className="settings-grid"><section className="panel settings-card"><div className="settings-icon"><Building2/></div><h3>Organization profile</h3><p>IAPFSAI Technologies · Enterprise Workspace</p><label>Primary operating region<select value={country} onChange={e=>setCountry(e.target.value)}><option>All Countries</option><option>India</option><option>UAE</option></select></label><label>Default currency<select><option>INR – Indian Rupee</option><option>AED – UAE Dirham</option></select></label><button className="btn primary" onClick={()=>notify("Organization settings saved in demo session")}>Save changes</button></section><section className="panel settings-card"><div className="settings-icon"><Bell/></div><h3>Notifications</h3><p>Manage sample operational notification preferences.</p><label className="toggle-row">Shipment delay alerts <input type="checkbox" defaultChecked/></label><label className="toggle-row">Invoice due reminders <input type="checkbox" defaultChecked/></label><label className="toggle-row">Inventory threshold alerts <input type="checkbox" defaultChecked/></label><button className="btn secondary" onClick={()=>notify("Notification preferences saved")}>Update preferences</button></section><section className="panel settings-card"><div className="settings-icon"><ShieldCheck/></div><h3>Security & access</h3><p>Demo configuration overview.</p><div className="setting-line"><span>Role-based access</span><Status status="Enabled"/></div><div className="setting-line"><span>Audit history</span><Status status="Enabled"/></div><div className="setting-line"><span>Multi-country workspace</span><Status status="Enabled"/></div></section><section className="panel settings-card"><div className="settings-icon"><Zap/></div><h3>Integrations</h3><p>Integration points shown for solution demonstration.</p>{["Maps & Routing","Payment Gateway","ERP / Accounting","GPS / Telematics","Email / SMS"].map(n=><div className="setting-line" key={n}><span>{n}</span><Status status="Demo / Not Connected"/></div>)}</section></div></div>
+  return <div><PageHeading title="Workspace Settings" eyebrow="ADMINISTRATION / CONFIGURATION" description="Configure demo workspace preferences and regional settings."/><div className="settings-grid"><section className="panel settings-card"><div className="settings-icon"><Building2/></div><h3>Organization profile</h3><p>Northstar Infrastructure Group · Enterprise Workspace</p><label>Primary operating region<select value={country} onChange={e=>setCountry(e.target.value)}><option>All Countries</option><option>India</option><option>UAE</option></select></label><label>Default currency<select><option>INR – Indian Rupee</option><option>AED – UAE Dirham</option></select></label><button className="btn primary" onClick={()=>notify("Organization settings saved in demo session")}>Save changes</button></section><section className="panel settings-card"><div className="settings-icon"><Bell/></div><h3>Notifications</h3><p>Manage sample operational notification preferences.</p><label className="toggle-row">Shipment delay alerts <input type="checkbox" defaultChecked/></label><label className="toggle-row">Invoice due reminders <input type="checkbox" defaultChecked/></label><label className="toggle-row">Inventory threshold alerts <input type="checkbox" defaultChecked/></label><button className="btn secondary" onClick={()=>notify("Notification preferences saved")}>Update preferences</button></section><section className="panel settings-card"><div className="settings-icon"><ShieldCheck/></div><h3>Security & access</h3><p>Demo configuration overview.</p><div className="setting-line"><span>Role-based access</span><Status status="Enabled"/></div><div className="setting-line"><span>Audit history</span><Status status="Enabled"/></div><div className="setting-line"><span>Multi-country workspace</span><Status status="Enabled"/></div></section><section className="panel settings-card"><div className="settings-icon"><Zap/></div><h3>Integrations</h3><p>Integration points shown for solution demonstration.</p>{["Maps & Routing","Payment Gateway","ERP / Accounting","GPS / Telematics","Email / SMS"].map(n=><div className="setting-line" key={n}><span>{n}</span><Status status="Demo / Not Connected"/></div>)}</section></div></div>
 }
 
 createRoot(document.getElementById("root")).render(<App/>);
