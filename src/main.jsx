@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { dataKeyForPage, nextRecordId, matchesRegion, buildCsv, summarizeOperations } from "./demo-domain.js";
 import { createRoot } from "react-dom/client";
 import {
   LayoutDashboard, ShoppingBag, ClipboardList, Package, Warehouse, Truck,
@@ -153,14 +154,9 @@ const columns = {
   Documents:["Document ID","File Name","Linked Record","Type","Updated","Status"]
 };
 
-function dataKeyForPage(page) {
-  return page==="Loads & Dispatch"?"Loads":page==="Invoices & Payments"?"Invoices":page;
-}
 function exportCsv(rows,filename) {
-  if (!rows?.length) return false;
-  const headers=[...new Set(rows.flatMap(row=>Object.keys(row)))];
-  const quote=value=>"\""+String(value??"").replace(/"/g,'""')+"\"";
-  const csv=[headers.map(quote).join(","),...rows.map(row=>headers.map(key=>quote(row[key])).join(","))].join("\r\n");
+  const csv=buildCsv(rows);
+  if (!csv) return false;
   const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob);
   const anchor=document.createElement("a");
@@ -235,16 +231,14 @@ function App(){
     const text=Object.values(r).join(" ").toLowerCase();
     const matches=text.includes(query.toLowerCase());
     const matchesStatus=filter==="All" || (r.status||"").toLowerCase()===filter.toLowerCase();
-    const rowText=Object.values(r).join(" ").toLowerCase();
-    const matchesCountry=country==="All Countries" || (country==="India"?/(india|, in\b|inr|₹|\+91)/i.test(rowText):/(uae|dubai|abu dhabi|aed|\+971)/i.test(rowText));
+    const matchesCountry=matchesRegion(r,country);
     return matches && matchesStatus && matchesCountry;
   }),[records,query,filter,country,active]);
 
   const addRecord=(form)=>{
     const key=dataKeyForPage(active);
     const prefix={Orders:"ORD",Shipments:"SHP",Loads:"LD",Enquiries:"ENQ",Quotations:"QT",Procurement:"PO",Invoices:"INV",Settlements:"SET",Customers:"CUS",Suppliers:"SUP",Fleet:"FLT",Drivers:"DRV",Inventory:"SKU",Warehouses:"WH",Documents:"DOC"}[key]||"REC";
-    const nextNumber=Math.max(0,...(data[key]||[]).map(r=>Number(String(r.id||"").match(/(\\d+)$/)?.[1]||0)))+1;
-    const row={id:`${prefix}-${String(nextNumber).padStart(4,"0")}`,...form};
+    const row={id:nextRecordId(prefix,data[key]||[]),...form};
     setData(prev=>({...prev,[key]:[row,...(prev[key]||[])]}));
     setModal(null);notify(`${active} sample record created`);
   };
@@ -264,18 +258,15 @@ function App(){
     setSelected(updated);notify(`Status updated to ${newStatus}`);
   };
   const createEnquiry=(service)=>{
-    const nextNumber=Math.max(0,...data.Enquiries.map(r=>Number(String(r.id).match(/(\\d+)$/)?.[1]||0)))+1;
-    const row={id:`ENQ-${String(nextNumber).padStart(4,"0")}`,customer:"Demo website visitor",requirement:service,received:new Date().toLocaleString("en-IN"),status:"New"};
+    const row={id:nextRecordId("ENQ",data.Enquiries),customer:"Demo website visitor",requirement:service,received:new Date().toLocaleString("en-IN"),status:"New"};
     setData(prev=>({...prev,Enquiries:[row,...prev.Enquiries]}));openPage("Enquiries");notify("Enquiry created from Marketplace");
   };
   const createQuotation=(enquiry)=>{
-    const nextNumber=Math.max(0,...data.Quotations.map(r=>Number(String(r.id).match(/(\\d+)$/)?.[1]||0)))+1;
-    const row={id:`QT-${String(nextNumber).padStart(4,"0")}`,customer:enquiry.customer,service:enquiry.requirement,value:"To be priced",valid:"Not set",status:"Draft"};
+    const row={id:nextRecordId("QT",data.Quotations),customer:enquiry.customer,service:enquiry.requirement,value:"To be priced",valid:"Not set",status:"Draft"};
     setData(prev=>({...prev,Quotations:[row,...prev.Quotations]}));setSelected(null);openPage("Quotations");notify("Quotation draft created from enquiry");
   };
   const convertQuotation=(quotation)=>{
-    const nextNumber=Math.max(0,...data.Orders.map(r=>Number(String(r.id).match(/(\\d+)$/)?.[1]||0)))+1;
-    const row={id:`ORD-${String(nextNumber).padStart(4,"0")}`,customer:quotation.customer,type:quotation.service,origin:"To be confirmed",destination:"To be confirmed",amount:quotation.value,date:new Date().toLocaleDateString("en-IN"),owner:"Demo workspace",status:"Pending Approval"};
+    const row={id:nextRecordId("ORD",data.Orders),customer:quotation.customer,type:quotation.service,origin:"To be confirmed",destination:"To be confirmed",amount:quotation.value,date:new Date().toLocaleDateString("en-IN"),owner:"Demo workspace",status:"Pending Approval"};
     setData(prev=>({...prev,Orders:[row,...prev.Orders],Quotations:prev.Quotations.map(q=>q.id===quotation.id?{...q,status:"Converted to Order"}:q)}));
     setSelected(null);openPage("Orders");notify("Order draft created from quotation");
   };
