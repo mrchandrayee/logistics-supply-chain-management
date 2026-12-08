@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { dataKeyForPage, nextRecordId, matchesRegion, buildCsv, summarizeOperations } from "./demo-domain.js";
+import { advanceDemoShipment } from "./demo-workflow.js";
 import { createRoot } from "react-dom/client";
 import {
   LayoutDashboard, ShoppingBag, ClipboardList, Package, Warehouse, Truck,
@@ -203,6 +204,11 @@ function App(){
   useEffect(()=>{
     try { localStorage.setItem("iapfsai-logistics-demo-v1",JSON.stringify(data)); } catch { /* demo remains usable when storage is unavailable */ }
   },[data]);
+  useEffect(()=>{
+    const syncDemoData=(event)=>{if(event.detail&&typeof event.detail==="object")setData(event.detail)};
+    window.addEventListener("iapfsai-demo-data-updated",syncDemoData);
+    return ()=>window.removeEventListener("iapfsai-demo-data-updated",syncDemoData);
+  },[]);
   const [query,setQuery]=useState("");
   const [filter,setFilter]=useState("All");
   const [modal,setModal]=useState(null);
@@ -251,6 +257,12 @@ function App(){
     const key=dataKeyForPage(active);
     setData(prev=>({...prev,[key]:(prev[key]||[]).filter(r=>r.id!==record.id)}));
     setSelected(null);notify("Sample record deleted");
+  };
+  const advanceShipment=(record,milestone)=>{
+    const updated=advanceDemoShipment(data,record.id,milestone);
+    setData(updated);
+    setSelected(updated.Shipments.find(row=>row.id===record.id)||null);
+    notify(`Sandbox milestone updated: ${milestone}`);
   };
   const updateStatus=(record,newStatus)=>{
     const key=dataKeyForPage(active);const updated={...record,status:newStatus};
@@ -344,7 +356,7 @@ function App(){
       </div>
     </main>
 
-    {selected&&<DetailDrawer record={selected} title={active} onClose={()=>setSelected(null)} onStatus={s=>updateStatus(selected,s)} onEdit={()=>setModal({type:"edit",record:selected})} onDelete={()=>deleteRecord(selected)} onCreateQuotation={()=>createQuotation(selected)} onConvertQuotation={()=>convertQuotation(selected)} notify={notify}/>}
+    {selected&&<DetailDrawer record={selected} title={active} onClose={()=>setSelected(null)} onMilestone={milestone=>advanceShipment(selected,milestone)} onStatus={s=>updateStatus(selected,s)} onEdit={()=>setModal({type:"edit",record:selected})} onDelete={()=>deleteRecord(selected)} onCreateQuotation={()=>createQuotation(selected)} onConvertQuotation={()=>convertQuotation(selected)} notify={notify}/>}
     {modal&&<RecordModal title={active} record={modal.record} onClose={()=>setModal(null)} onSave={modal.type==="edit"?(form)=>updateRecord(modal.record,form):addRecord}/>}
     {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
     <div className="demo-watermark">DEMO ENVIRONMENT · SAMPLE DATA</div>
@@ -468,13 +480,13 @@ function DataPage({title,rows,allRows,query,setQuery,filter,setFilter,onAdd,onSe
     <div className="tip-strip"><Sparkles size={17}/><span><b>Demo tip:</b> Open any record to view its details and update its status. Use “{addLabel}” to add a new sample record.</span></div>
   </div>
 }
-function DetailDrawer({record,title,onClose,onStatus,onEdit,onDelete,onCreateQuotation,onConvertQuotation,notify}) {
+function DetailDrawer({record,title,onClose,onStatus,onMilestone,onEdit,onDelete,onCreateQuotation,onConvertQuotation,notify}) {
   const [tab,setTab]=useState("Overview");
   const fields=Object.entries(record).filter(([k])=>k!=="id");
   return <><div className="drawer-scrim" onClick={onClose}/><aside className="detail-drawer"><div className="drawer-head"><div><span className="eyebrow">{title.toUpperCase()} / RECORD DETAILS</span><h2>{record.id}</h2></div><button className="icon-btn" onClick={onClose}><X size={19}/></button></div>
     <div className="drawer-status"><Status status={record.status||"Active"}/><button className="text-action" onClick={onEdit}><Pencil size={13}/> Edit record</button></div>
     <div className="tabs drawer-tabs">{["Overview","Activity","Documents"].map(t=><button className={tab===t?"selected":""} onClick={()=>setTab(t)} key={t}>{t}</button>)}</div>
-    {tab==="Overview"?<><div className="detail-grid">{fields.map(([k,v])=><div className="detail-field" key={k}><span>{k.replace(/([A-Z])/g," $1")}</span><b>{String(v)}</b></div>)}</div><div className="drawer-section"><h3>Update record status</h3><div className="status-actions">{["Pending","Processing","In Transit","Delivered","On Hold"].map(s=><button key={s} onClick={()=>onStatus(s)}>{s}</button>)}</div></div></>:tab==="Activity"?<div className="timeline"><div><i/><b>Record created</b><span>Sample activity · 08 Dec 2026, 09:30</span></div><div><i/><b>Assigned to operations</b><span>Sample activity · 08 Dec 2026, 10:15</span></div><div><i/><b>Last updated</b><span>Demo environment · Today</span></div></div>:<div className="document-placeholder"><FileText size={28}/><b>Linked documents</b><span>Document records are represented with sample data in this demo.</span><button className="btn secondary" onClick={()=>notify("Sample document preview is not connected to file storage")}>View document list</button></div>}
+    {tab==="Overview"?<><div className="detail-grid">{fields.map(([k,v])=><div className="detail-field" key={k}><span>{k.replace(/([A-Z])/g," $1")}</span><b>{String(v)}</b></div>)}</div><div className="drawer-section"><h3>Update record status</h3><div className="status-actions">{["Pending","Processing","In Transit","Delivered","On Hold"].map(s=><button key={s} onClick={()=>onStatus(s)}>{s}</button>)}</div></div>{title==="Shipments"&&<div className="drawer-section"><h3>Shipment milestone simulator</h3><p className="muted">Sandbox milestone events update linked order, POD review, invoice and fleet records.</p><div className="status-actions">{["Picked Up","In Transit","Arrived at Destination","Delivered"].map(s=><button key={s} onClick={()=>onMilestone?.(s)}>{s}</button>)}</div></div>}</>:tab==="Activity"?<div className="timeline"><div><i/><b>Record created</b><span>Sample activity · 08 Dec 2026, 09:30</span></div><div><i/><b>Assigned to operations</b><span>Sample activity · 08 Dec 2026, 10:15</span></div><div><i/><b>Last updated</b><span>Demo environment · Today</span></div></div>:<div className="document-placeholder"><FileText size={28}/><b>Linked documents</b><span>Document records are represented with sample data in this demo.</span><button className="btn secondary" onClick={()=>notify("Sample document preview is not connected to file storage")}>View document list</button></div>}
     <div className="drawer-bottom"><button className="btn secondary" onClick={()=>{if(window.confirm("Delete this sample record from this browser?"))onDelete?.()}}><Trash2 size={14}/> Delete</button>{title==="Enquiries"&&<button className="btn secondary" onClick={onCreateQuotation}><FileText size={14}/> Create quote</button>}{title==="Quotations"&&<button className="btn primary" onClick={onConvertQuotation}><PackageCheck size={14}/> Convert to order</button>}{title!=="Enquiries"&&title!=="Quotations"&&<button className="btn primary" onClick={onClose}>Done</button>}</div>
   </aside></>
 }
