@@ -1,6 +1,6 @@
 # IAPFSAI Enterprise Logistics & Supply Chain Management
 
-**A configurable enterprise platform concept for managing logistics, trade, transportation and end-to-end supply-chain operations.**
+**IAPFSAI’s interactive flagship product demonstration for connected logistics, trade, transportation and end-to-end supply-chain operations.**
 
 Developed and maintained by **IAPFSAI Technologies Private Limited**.
 
@@ -12,11 +12,11 @@ Developed and maintained by **IAPFSAI Technologies Private Limited**.
 
 IAPFSAI Enterprise Logistics & Supply Chain Management is an interactive software demonstration that presents how a connected digital platform can support commercial and operational workflows across customers, suppliers, procurement, inventory, warehouses, transportation, fleet, delivery and finance.
 
-The demonstration is designed for product walkthroughs, stakeholder discussions and early requirements discovery. It uses fictional sample records so visitors can explore screens and try selected interactions without connecting to real business systems.
+The demonstration is designed for IAPFSAI sales presentations, website product showcases, stakeholder walkthroughs and early requirements discovery. It uses fictional sample records so visitors can explore screens and try selected interactions without connecting to real business systems. The product identity, logo and presentation belong to IAPFSAI Technologies Private Limited; the sample customer, supplier, driver and shipment records are illustrative only.
 
 The solution is conceived as a modular platform. An implementation can be configured around the operating model of a logistics provider, freight operator, industrial trader, distributor, warehouse operator, marketplace or a combination of these businesses.
 
-> **Product status:** This repository currently contains a front-end demonstration. It is not a production logistics platform and does not represent a claim that every capability described in the wider solution concept has been implemented or deployed for a customer.
+> **Product status:** This repository currently contains an interactive front-end demonstration owned and presented by IAPFSAI Technologies Private Limited. It is not a production logistics platform and does not represent a claim that every capability described in the wider solution concept has been implemented or deployed for a customer.
 
 ## 2. What the demo includes
 
@@ -34,9 +34,9 @@ The application is organized into the following work areas.
 
 ### 2.1 Dashboard
 
-The dashboard presents a sample management overview, including order activity, shipment status, inventory value, revenue indicators, recent orders, attention items and shortcuts to key sections.
+The dashboard presents a sample management overview, including order activity, shipment status, inventory catalogue counts, illustrative revenue, movement register, attention items and shortcuts to key sections. Order, shipment and inventory counts respond to the editable demo records; the revenue figure remains illustrative.
 
-All figures displayed in the demo are illustrative sample values. They are not live business metrics.
+All figures displayed in the demo are sample values. They are not live business metrics.
 
 ### 2.2 Operations Control Tower
 
@@ -160,7 +160,7 @@ Try these interactions:
 
 All names, organizations, contact details, IDs, amounts, routes, dates, vehicle registrations and operational records in the demo are fictional examples. Do not interpret them as real customers, partners, shipments or transactions.
 
-Created or edited records are held in browser memory for the current application session. They are not saved to a server or database and may be lost when the page is refreshed or closed.
+Created or edited records are saved in the visitor’s browser using local storage, so a demo session can be refreshed without immediately losing its changes. The **Reset sample data** action in the profile menu restores the original fictional dataset. No records are sent to a server or database.
 
 ## 6. Repository structure
 
@@ -183,6 +183,8 @@ Created or edited records are held in browser memory for the current application
 - `src/main.jsx` — React application, sample data, navigation and demo screens.
 - `src/styles.css` — Main application layout and component styling.
 - `src/premium-demo.css` — Motion effects, transitions and guided-tour presentation.
+- `src/industrial-edition.css` — Industrial Edition visual system and module layouts.
+- `src/industrial-components.css` — Component-level dashboard styling.
 - `src/DemoGuide.jsx` — Client-facing guided product walkthrough.
 - `package.json` — Application dependencies and scripts.
 - `vite.config.js` — Vite configuration.
