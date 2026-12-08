@@ -77,6 +77,11 @@ const initialData = {
     {id:"INV-26089", party:"Northstar Infrastructure Group", type:"Receivable", amount:"AED 42,500", due:"18 Dec 2026", status:"Paid"},
     {id:"INV-26088", party:"NorthStar Chemicals", type:"Payable", amount:"₹4,80,000", due:"10 Dec 2026", status:"Overdue"}
   ],
+  Settlements: [
+    {id:"SET-1082",partner:"BlueRoute Logistics",trips:"18",amount:"₹4,82,000",period:"01–07 Dec 2026",status:"Pending"},
+    {id:"SET-1081",partner:"DesertLine Transport",trips:"12",amount:"AED 18,400",period:"01–07 Dec 2026",status:"Approved"},
+    {id:"SET-1080",partner:"Prime Haulage",trips:"9",amount:"₹2,16,500",period:"24–30 Nov 2026",status:"On Hold"}
+  ],
   Quotations: [
     {id:"QT-4308", customer:"BuildCore Projects", service:"Heavy equipment movement", value:"₹3,20,000", valid:"12 Dec 2026", status:"Awaiting Response"},
     {id:"QT-4307", customer:"Gulf Materials LLC", service:"Warehouse + local freight", value:"AED 18,750", valid:"14 Dec 2026", status:"Sent"},
@@ -141,6 +146,7 @@ const columns = {
   Suppliers:["Supplier ID","Supplier","Category","Country","Rating","Status"],
   Procurement:["PO Number","Supplier","Items / Services","Value","Created","Status"],
   Invoices:["Invoice ID","Party","Type","Amount","Due Date","Status"],
+  Settlements:["Settlement ID","Partner","Trips","Amount","Period","Status"],
   Quotations:["Quote ID","Customer","Service","Value","Valid Until","Status"],
   Drivers:["Driver ID","Driver","Phone","Assigned Vehicle","Trips","Status"],
   Enquiries:["Enquiry ID","Customer","Requirement","Received","Status"],
@@ -172,14 +178,14 @@ function getVal(row, key) {
   const map = {
     "Order ID":"id","Shipment ID":"id","Load ID":"id","SKU":"id","Warehouse ID":"id","Vehicle No.":"id",
     "Customer ID":"id","Supplier ID":"id","PO Number":"id","Invoice ID":"id","Quote ID":"id","Driver ID":"id",
-    "Enquiry ID":"id","Document ID":"id","Customer":"customer","Type":"type","Origin":"origin","Destination":"destination",
+    "Enquiry ID":"id","Document ID":"id","Settlement ID":"id","Customer":"customer","Type":"type","Origin":"origin","Destination":"destination",
     "Amount":"amount","Status":"status","Date":"date","Route":"route","Vehicle":"vehicle","Carrier":"carrier","ETA":"eta",
     "Cargo":"cargo","Item":"name","Category":"category","Warehouse":"warehouse","Stock":"stock","Reorder Level":"reorder",
     "Name":"name","Location":"location","Capacity":"capacity","Manager":"manager","Contact":"contact","Country":"country",
     "Orders":"orders","Supplier":"supplier","Rating":"rating","Items / Services":"item","Value":"value","Created":"date",
     "Party":"party","Type":"type","Due Date":"due","Service":"service","Valid Until":"valid","Driver":"name",
     "Phone":"phone","Assigned Vehicle":"vehicle","Trips":"trips","Requirement":"requirement","Received":"received",
-    "File Name":"name","Linked Record":"linked","Updated":"updated"
+    "File Name":"name","Linked Record":"linked","Updated":"updated","Partner":"partner","Period":"period"
   };
   return row[map[key] || key] ?? "—";
 }
@@ -318,11 +324,11 @@ function App(){
          active==="Control Tower" ? <ControlTower data={data} onNavigate={openPage} notify={notify}/> :
          active==="Analytics & Reports" ? <Analytics data={data}/> :
          active==="Marketplace" ? <Marketplace notify={notify} onNavigate={openPage}/> :
-         active==="Settlements" ? <Settlements notify={notify}/> :
+         active==="Settlements" ? <DataPage title={active} rows={filtered} allRows={records} query={query} setQuery={setQuery} filter={filter} setFilter={setFilter} onAdd={()=>setModal({type:"add"})} onSelect={setSelected} notify={notify} onExport={()=>exportCsv(filtered,"iapfsai-settlements-demo.csv")}/> :
          active==="Users & Roles" ? <UsersRoles role={role} setRole={setRole} notify={notify}/> :
-         active==="Settings" ? <SettingsPage country={country} setCountry={setCountry} notify={notify}/> :
+         active==="Settings" ? <SettingsPage country={country} setCountry={setCountry} settings={settings} setSettings={setSettings} notify={notify}/> :
          <DataPage title={active} rows={filtered} allRows={records} query={query} setQuery={setQuery} filter={filter} setFilter={setFilter}
-          onAdd={()=>setModal({type:"add"})} onSelect={setSelected} notify={notify} onNavigate={openPage}/>}
+          onAdd={()=>setModal({type:"add"})} onSelect={setSelected} notify={notify} onExport={()=>exportCsv(filtered,`iapfsai-${active.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-demo.csv`)}/>}
       </div>
     </main>
 
