@@ -332,8 +332,8 @@ function App(){
       </div>
     </main>
 
-    {selected&&<DetailDrawer record={selected} title={active} onClose={()=>setSelected(null)} onStatus={s=>updateStatus(selected,s)} notify={notify}/>}
-    {modal&&<RecordModal title={active} onClose={()=>setModal(null)} onSave={addRecord}/>}
+    {selected&&<DetailDrawer record={selected} title={active} onClose={()=>setSelected(null)} onStatus={s=>updateStatus(selected,s)} onEdit={()=>setModal({type:"edit",record:selected})} onDelete={()=>deleteRecord(selected)} notify={notify}/>}
+    {modal&&<RecordModal title={active} record={modal.record} onClose={()=>setModal(null)} onSave={modal.type==="edit"?(form)=>updateRecord(modal.record,form):addRecord}/>}
     {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
     <div className="demo-watermark">DEMO ENVIRONMENT · SAMPLE DATA</div>
   </div>
@@ -440,12 +440,12 @@ function Marketplace({notify,onNavigate}) {
     <div className="market-grid">{cards.filter(c=>tab==="All Services"||(tab==="Transportation"&&["Road Freight","Cross-border Freight","Last-mile Delivery"].includes(c[0]))||(tab==="Warehousing"&&c[0]==="Warehouse Storage")||(tab==="Industrial"&&["Chemical Logistics","Heavy Equipment"].includes(c[0]))).map(([name,desc,price,tag,Icon])=><article className="market-card" key={name}><div className="market-card-top"><div className="market-icon"><Icon size={22}/></div><span className="status success"><i/>Available</span></div><h3>{name}</h3><p>{desc}</p><b className="market-price">{price}</b><small>{tag}</small><button className="btn secondary full" onClick={()=>{notify(`${name} enquiry started`);onNavigate("Enquiries")}}>Request a quote <ArrowUpRight size={14}/></button></article>)}</div>
   </div>
 }
-function DataPage({title,rows,allRows,query,setQuery,filter,setFilter,onAdd,onSelect,notify,onNavigate}) {
+function DataPage({title,rows,allRows,query,setQuery,filter,setFilter,onAdd,onSelect,notify,onExport}) {
   const cols=columns[title==="Loads & Dispatch"?"Loads":title==="Invoices & Payments"?"Invoices":title]||[];
   const statuses=["All",...new Set(allRows.map(r=>r.status).filter(Boolean))];
   const addLabel=title==="Invoices & Payments"?"Create invoice":title==="Loads & Dispatch"?"Create load":title==="Orders"?"Create order":title==="Shipments"?"Create shipment":title==="Procurement"?"Create purchase order":`Add ${title.slice(0,-1).toLowerCase()}`;
-  return <div><PageHeading title={title} eyebrow={`IAPFSAI / ${title.toUpperCase()}`} description={descriptions[title]||"Manage records and activity in this workspace."} actions={<><button className="btn secondary" onClick={()=>notify("CSV export prepared in demo mode")}><Download size={15}/> Export</button><button className="btn primary" onClick={onAdd}><Plus size={15}/>{addLabel}</button></>}/>
-    <div className="metrics-grid compact-metrics"><Metric label={`Total ${title}`} value={String(allRows.length+ (title==="Orders"?1279:0)).padStart(2,"0")} change="+8.4%" foot="demo records" icon={ClipboardList}/><Metric label="Active / Open" value={String(allRows.filter(r=>!["Delivered","Paid","Approved","Received"].includes(r.status)).length)} change="Current" foot="records" icon={Activity} tone="purple"/><Metric label="Needs attention" value={String(allRows.filter(r=>["Delayed","Overdue","Low Stock","Pending Approval","Expiring Soon"].includes(r.status)).length)} change="Action required" foot="exceptions" icon={AlertTriangle} tone="gold"/></div>
+  return <div><PageHeading title={title} eyebrow={`IAPFSAI / ${title.toUpperCase()}`} description={descriptions[title]||"Manage records and activity in this workspace."} actions={<><button className="btn secondary" onClick={()=>onExport?.()}><Download size={15}/> Export CSV</button><button className="btn primary" onClick={onAdd}><Plus size={15}/>{addLabel}</button></>}/>
+    <div className="metrics-grid compact-metrics"><Metric label={`Total ${title}`} value={String(allRows.length).padStart(2,"0")} change="SAMPLE" foot="records in browser" icon={ClipboardList}/><Metric label="Active / Open" value={String(allRows.filter(r=>!["Delivered","Paid","Approved","Received"].includes(r.status)).length)} change="Current" foot="records" icon={Activity} tone="purple"/><Metric label="Needs attention" value={String(allRows.filter(r=>["Delayed","Overdue","Low Stock","Pending Approval","Expiring Soon"].includes(r.status)).length)} change="Action required" foot="exceptions" icon={AlertTriangle} tone="gold"/></div>
     <section className="panel table-panel"><div className="table-toolbar"><div className="table-search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={`Search ${title.toLowerCase()}...`}/></div><div className="toolbar-right"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="All">All statuses</option>{statuses.filter(s=>s!=="All").map(s=><option key={s}>{s}</option>)}</select><button className="btn secondary small" onClick={()=>{setQuery("");setFilter("All")}}><SlidersHorizontal size={14}/> Reset</button></div></div>
       <div className="table-wrap"><table><thead><tr>{cols.map(c=><th key={c}>{c}</th>)}<th/></tr></thead><tbody>{rows.map(row=><tr key={row.id} onClick={()=>onSelect(row)}>{cols.map((c,i)=><td key={c}>{c==="Status"?<Status status={getVal(row,c)}/>:c==="Amount"||c==="Value"?<b className="amount">{getVal(row,c)}</b>:i===0?<b className="id-cell">{getVal(row,c)}</b>:<span>{getVal(row,c)}</span>}</td>)}<td><button className="icon-btn row-more" onClick={e=>{e.stopPropagation();onSelect(row)}}><MoreHorizontal size={17}/></button></td></tr>)}</tbody></table>
       {rows.length===0&&<div className="empty-state"><Search size={28}/><b>No records found</b><span>Try changing your search or filters.</span></div>}</div>
@@ -454,14 +454,14 @@ function DataPage({title,rows,allRows,query,setQuery,filter,setFilter,onAdd,onSe
     <div className="tip-strip"><Sparkles size={17}/><span><b>Demo tip:</b> Open any record to view its details and update its status. Use “{addLabel}” to add a new sample record.</span></div>
   </div>
 }
-function DetailDrawer({record,title,onClose,onStatus,notify}) {
+function DetailDrawer({record,title,onClose,onStatus,onEdit,onDelete,notify}) {
   const [tab,setTab]=useState("Overview");
   const fields=Object.entries(record).filter(([k])=>k!=="id");
   return <><div className="drawer-scrim" onClick={onClose}/><aside className="detail-drawer"><div className="drawer-head"><div><span className="eyebrow">{title.toUpperCase()} / RECORD DETAILS</span><h2>{record.id}</h2></div><button className="icon-btn" onClick={onClose}><X size={19}/></button></div>
-    <div className="drawer-status"><Status status={record.status||"Active"}/><button className="text-action" onClick={()=>notify("Record changes are stored in this browser session only")}><Pencil size={13}/> Edit record</button></div>
+    <div className="drawer-status"><Status status={record.status||"Active"}/><button className="text-action" onClick={onEdit}><Pencil size={13}/> Edit record</button></div>
     <div className="tabs drawer-tabs">{["Overview","Activity","Documents"].map(t=><button className={tab===t?"selected":""} onClick={()=>setTab(t)} key={t}>{t}</button>)}</div>
     {tab==="Overview"?<><div className="detail-grid">{fields.map(([k,v])=><div className="detail-field" key={k}><span>{k.replace(/([A-Z])/g," $1")}</span><b>{String(v)}</b></div>)}</div><div className="drawer-section"><h3>Update record status</h3><div className="status-actions">{["Pending","Processing","In Transit","Delivered","On Hold"].map(s=><button key={s} onClick={()=>onStatus(s)}>{s}</button>)}</div></div></>:tab==="Activity"?<div className="timeline"><div><i/><b>Record created</b><span>Sample activity · 08 Dec 2026, 09:30</span></div><div><i/><b>Assigned to operations</b><span>Sample activity · 08 Dec 2026, 10:15</span></div><div><i/><b>Last updated</b><span>Demo environment · Today</span></div></div>:<div className="document-placeholder"><FileText size={28}/><b>Linked documents</b><span>Document records are represented with sample data in this demo.</span><button className="btn secondary" onClick={()=>notify("Sample document preview is not connected to file storage")}>View document list</button></div>}
-    <div className="drawer-bottom"><button className="btn secondary" onClick={()=>notify("Share link copied (demo only)")}>Share record</button><button className="btn primary" onClick={()=>notify("Action completed in demo session")}>Confirm action</button></div>
+    <div className="drawer-bottom"><button className="btn secondary" onClick={()=>{if(window.confirm("Delete this sample record from this browser?"))onDelete?.()}}><Trash2 size={14}/> Delete</button><button className="btn primary" onClick={onClose}>Done</button></div>
   </aside></>
 }
 function RecordModal({title,onClose,onSave}) {
