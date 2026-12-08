@@ -269,7 +269,7 @@ For licensing or commercial permissions, contact IAPFSAI Technologies Private Li
 **IAPFSAI Technologies Private Limited** builds AI-driven enterprise software, SaaS platforms, workflow automation and custom digital products.
 
 Website: [https://iapfsai.com](https://iapfsai.com)  
-Products: [https://iapfsai.com/products](https://iapfsai.com/products)
+Project page: [Enterprise Logistics & Supply Chain Management Platform](https://iapfsai.com/projects/enterprise-logistics-supply-chain-management-platform-458)
 
 ---
 
