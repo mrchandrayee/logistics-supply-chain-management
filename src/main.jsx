@@ -263,6 +263,22 @@ function App(){
     setData(prev=>({...prev,[key]:(prev[key]||[]).map(r=>r.id===record.id?updated:r)}));
     setSelected(updated);notify(`Status updated to ${newStatus}`);
   };
+  const createEnquiry=(service)=>{
+    const nextNumber=Math.max(0,...data.Enquiries.map(r=>Number(String(r.id).match(/(\\d+)$/)?.[1]||0)))+1;
+    const row={id:`ENQ-${String(nextNumber).padStart(4,"0")}`,customer:"Demo website visitor",requirement:service,received:new Date().toLocaleString("en-IN"),status:"New"};
+    setData(prev=>({...prev,Enquiries:[row,...prev.Enquiries]}));openPage("Enquiries");notify("Enquiry created from Marketplace");
+  };
+  const createQuotation=(enquiry)=>{
+    const nextNumber=Math.max(0,...data.Quotations.map(r=>Number(String(r.id).match(/(\\d+)$/)?.[1]||0)))+1;
+    const row={id:`QT-${String(nextNumber).padStart(4,"0")}`,customer:enquiry.customer,service:enquiry.requirement,value:"To be priced",valid:"Not set",status:"Draft"};
+    setData(prev=>({...prev,Quotations:[row,...prev.Quotations]}));setSelected(null);openPage("Quotations");notify("Quotation draft created from enquiry");
+  };
+  const convertQuotation=(quotation)=>{
+    const nextNumber=Math.max(0,...data.Orders.map(r=>Number(String(r.id).match(/(\\d+)$/)?.[1]||0)))+1;
+    const row={id:`ORD-${String(nextNumber).padStart(4,"0")}`,customer:quotation.customer,type:quotation.service,origin:"To be confirmed",destination:"To be confirmed",amount:quotation.value,date:new Date().toLocaleDateString("en-IN"),owner:"Demo workspace",status:"Pending Approval"};
+    setData(prev=>({...prev,Orders:[row,...prev.Orders],Quotations:prev.Quotations.map(q=>q.id===quotation.id?{...q,status:"Converted to Order"}:q)}));
+    setSelected(null);openPage("Orders");notify("Order draft created from quotation");
+  };
   const runGlobalSearch=()=>{
     const term=globalSearch.trim().toLowerCase();if(!term)return;
     const pages=["Orders","Shipments","Loads","Inventory","Warehouses","Fleet","Customers","Suppliers","Procurement","Invoices","Quotations","Drivers","Enquiries","Documents"];
@@ -327,7 +343,7 @@ function App(){
         {active==="Dashboard" ? <Dashboard data={data} onNavigate={openPage} notify={notify}/> :
          active==="Control Tower" ? <ControlTower data={data} onNavigate={openPage} notify={notify}/> :
          active==="Analytics & Reports" ? <Analytics data={data}/> :
-         active==="Marketplace" ? <Marketplace notify={notify} onNavigate={openPage}/> :
+         active==="Marketplace" ? <Marketplace notify={notify} onNavigate={openPage} onRequestQuote={createEnquiry}/> :
          active==="Settlements" ? <DataPage title={active} rows={filtered} allRows={records} query={query} setQuery={setQuery} filter={filter} setFilter={setFilter} onAdd={()=>setModal({type:"add"})} onSelect={setSelected} notify={notify} onExport={()=>exportCsv(filtered,"iapfsai-settlements-demo.csv")}/> :
          active==="Users & Roles" ? <UsersRoles role={role} setRole={setRole} notify={notify}/> :
          active==="Settings" ? <SettingsPage country={country} setCountry={setCountry} settings={settings} setSettings={setSettings} notify={notify}/> :
@@ -336,7 +352,7 @@ function App(){
       </div>
     </main>
 
-    {selected&&<DetailDrawer record={selected} title={active} onClose={()=>setSelected(null)} onStatus={s=>updateStatus(selected,s)} onEdit={()=>setModal({type:"edit",record:selected})} onDelete={()=>deleteRecord(selected)} notify={notify}/>}
+    {selected&&<DetailDrawer record={selected} title={active} onClose={()=>setSelected(null)} onStatus={s=>updateStatus(selected,s)} onEdit={()=>setModal({type:"edit",record:selected})} onDelete={()=>deleteRecord(selected)} onCreateQuotation={()=>createQuotation(selected)} onConvertQuotation={()=>convertQuotation(selected)} notify={notify}/>}
     {modal&&<RecordModal title={active} record={modal.record} onClose={()=>setModal(null)} onSave={modal.type==="edit"?(form)=>updateRecord(modal.record,form):addRecord}/>}
     {toast&&<div className="toast"><CheckCircle2 size={17}/>{toast}</div>}
     <div className="demo-watermark">DEMO ENVIRONMENT · SAMPLE DATA</div>
@@ -435,13 +451,13 @@ function Analytics({data}) {
     <section className="panel table-panel"><div className="panel-head"><div><h3>Operational KPI scorecard</h3><p>Illustrative metrics – confirm business definitions and targets</p></div></div><div className="kpi-grid">{[["On-time delivery","94.2%","Target 95%"],["Order fulfilment","97.1%","Target 98%"],["Inventory accuracy","98.4%","Target 99%"],["Quote conversion","32.8%","Target 35%"],["Fleet utilization","72.0%","Target 75%"],["Invoice collection","86.5%","Target 90%"]].map(([n,v,t])=><div className="kpi-card" key={n}><span>{n}</span><b>{v}</b><small>{t}</small></div>)}</div></section>
   </div>
 }
-function Marketplace({notify,onNavigate}) {
+function Marketplace({notify,onNavigate,onRequestQuote}) {
   const [tab,setTab]=useState("All Services");
   const cards=[["Road Freight","FTL / LTL transportation","From ₹18 / km","Available across India",Truck],["Warehouse Storage","Managed storage & handling","From ₹22 / sq.ft","India & UAE hubs",Warehouse],["Chemical Logistics","Industrial cargo movement","Request a quote","Specialized handling options",Package],["Heavy Equipment","Oversized and project cargo","Custom pricing","Project-based transport",Boxes],["Cross-border Freight","India–UAE logistics services","Request a quote","Subject to route & compliance",Globe2],["Last-mile Delivery","Regional distribution","From ₹450 / trip","Selected service zones",Route]];
   return <div><PageHeading title="Marketplace" eyebrow="BUSINESS NETWORK" description="Discover services, raise enquiries and connect with approved service providers." actions={<button className="btn primary" onClick={()=>onNavigate("Enquiries")}><Plus size={15}/> New enquiry</button>}/>
     <div className="market-banner"><div><span className="eyebrow">IAPFSAI CONNECTED COMMERCE</span><h2>Find the right logistics service for your business.</h2><p>Explore demo listings across transport, warehousing, industrial cargo and distribution.</p></div><div className="market-graphic"><Globe2 size={92}/><Truck size={54}/></div></div>
     <div className="tabs">{["All Services","Transportation","Warehousing","Industrial"].map(t=><button className={tab===t?"selected":""} onClick={()=>setTab(t)} key={t}>{t}</button>)}</div>
-    <div className="market-grid">{cards.filter(c=>tab==="All Services"||(tab==="Transportation"&&["Road Freight","Cross-border Freight","Last-mile Delivery"].includes(c[0]))||(tab==="Warehousing"&&c[0]==="Warehouse Storage")||(tab==="Industrial"&&["Chemical Logistics","Heavy Equipment"].includes(c[0]))).map(([name,desc,price,tag,Icon])=><article className="market-card" key={name}><div className="market-card-top"><div className="market-icon"><Icon size={22}/></div><span className="status success"><i/>Available</span></div><h3>{name}</h3><p>{desc}</p><b className="market-price">{price}</b><small>{tag}</small><button className="btn secondary full" onClick={()=>{notify(`${name} enquiry started`);onNavigate("Enquiries")}}>Request a quote <ArrowUpRight size={14}/></button></article>)}</div>
+    <div className="market-grid">{cards.filter(c=>tab==="All Services"||(tab==="Transportation"&&["Road Freight","Cross-border Freight","Last-mile Delivery"].includes(c[0]))||(tab==="Warehousing"&&c[0]==="Warehouse Storage")||(tab==="Industrial"&&["Chemical Logistics","Heavy Equipment"].includes(c[0]))).map(([name,desc,price,tag,Icon])=><article className="market-card" key={name}><div className="market-card-top"><div className="market-icon"><Icon size={22}/></div><span className="status success"><i/>Available</span></div><h3>{name}</h3><p>{desc}</p><b className="market-price">{price}</b><small>{tag}</small><button className="btn secondary full" onClick={()=>onRequestQuote(name)}>Request a quote <ArrowUpRight size={14}/></button></article>)}</div>
   </div>
 }
 function DataPage({title,rows,allRows,query,setQuery,filter,setFilter,onAdd,onSelect,notify,onExport}) {
@@ -458,14 +474,14 @@ function DataPage({title,rows,allRows,query,setQuery,filter,setFilter,onAdd,onSe
     <div className="tip-strip"><Sparkles size={17}/><span><b>Demo tip:</b> Open any record to view its details and update its status. Use “{addLabel}” to add a new sample record.</span></div>
   </div>
 }
-function DetailDrawer({record,title,onClose,onStatus,onEdit,onDelete,notify}) {
+function DetailDrawer({record,title,onClose,onStatus,onEdit,onDelete,onCreateQuotation,onConvertQuotation,notify}) {
   const [tab,setTab]=useState("Overview");
   const fields=Object.entries(record).filter(([k])=>k!=="id");
   return <><div className="drawer-scrim" onClick={onClose}/><aside className="detail-drawer"><div className="drawer-head"><div><span className="eyebrow">{title.toUpperCase()} / RECORD DETAILS</span><h2>{record.id}</h2></div><button className="icon-btn" onClick={onClose}><X size={19}/></button></div>
     <div className="drawer-status"><Status status={record.status||"Active"}/><button className="text-action" onClick={onEdit}><Pencil size={13}/> Edit record</button></div>
     <div className="tabs drawer-tabs">{["Overview","Activity","Documents"].map(t=><button className={tab===t?"selected":""} onClick={()=>setTab(t)} key={t}>{t}</button>)}</div>
     {tab==="Overview"?<><div className="detail-grid">{fields.map(([k,v])=><div className="detail-field" key={k}><span>{k.replace(/([A-Z])/g," $1")}</span><b>{String(v)}</b></div>)}</div><div className="drawer-section"><h3>Update record status</h3><div className="status-actions">{["Pending","Processing","In Transit","Delivered","On Hold"].map(s=><button key={s} onClick={()=>onStatus(s)}>{s}</button>)}</div></div></>:tab==="Activity"?<div className="timeline"><div><i/><b>Record created</b><span>Sample activity · 08 Dec 2026, 09:30</span></div><div><i/><b>Assigned to operations</b><span>Sample activity · 08 Dec 2026, 10:15</span></div><div><i/><b>Last updated</b><span>Demo environment · Today</span></div></div>:<div className="document-placeholder"><FileText size={28}/><b>Linked documents</b><span>Document records are represented with sample data in this demo.</span><button className="btn secondary" onClick={()=>notify("Sample document preview is not connected to file storage")}>View document list</button></div>}
-    <div className="drawer-bottom"><button className="btn secondary" onClick={()=>{if(window.confirm("Delete this sample record from this browser?"))onDelete?.()}}><Trash2 size={14}/> Delete</button><button className="btn primary" onClick={onClose}>Done</button></div>
+    <div className="drawer-bottom"><button className="btn secondary" onClick={()=>{if(window.confirm("Delete this sample record from this browser?"))onDelete?.()}}><Trash2 size={14}/> Delete</button>{title==="Enquiries"&&<button className="btn secondary" onClick={onCreateQuotation}><FileText size={14}/> Create quote</button>}{title==="Quotations"&&<button className="btn primary" onClick={onConvertQuotation}><PackageCheck size={14}/> Convert to order</button>}{title!=="Enquiries"&&title!=="Quotations"&&<button className="btn primary" onClick={onClose}>Done</button>}</div>
   </aside></>
 }
 function RecordModal({title,record,onClose,onSave}) {
