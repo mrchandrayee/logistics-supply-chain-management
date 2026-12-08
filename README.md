@@ -48,7 +48,7 @@ The Control Tower brings sample shipment and dispatch information into one view.
 
 The Marketplace shows sample service categories such as road freight, warehouse storage, chemical logistics, heavy equipment movement, cross-border freight and last-mile delivery.
 
-The related Enquiries, Quotations and Orders sections demonstrate the screens used to discuss a potential commercial lifecycle. The current demo does not implement a complete server-backed transaction workflow between these sections.
+The Marketplace request-quote action creates a local sample enquiry. An enquiry can be converted into a quotation draft, and a quotation can be converted into an order draft. These transitions update browser-stored sample records; they do not create server-side transactions or notify external parties.
 
 ### 2.4 Transportation, fleet and delivery
 
@@ -154,7 +154,9 @@ Try these interactions:
 9. Switch the workspace country filter between India and UAE.
 10. Open Users & Roles or the profile menu to preview role-specific navigation.
 11. Use the **Guided product tour** control to walk through the principal demo areas.
-12. Resize the browser to review the responsive layout.
+12. Use **Export CSV** to download the currently filtered records.
+13. Try Marketplace → Enquiry → Quotation → Order to demonstrate the local commercial lifecycle.
+14. Resize the browser to review the responsive layout.
 
 ### Demo data and browser session
 
@@ -175,7 +177,13 @@ Created or edited records are saved in the visitor’s browser using local stora
     ├── main.jsx
     ├── styles.css
     ├── premium-demo.css
+    ├── industrial-edition.css
+    ├── industrial-components.css
+    ├── demo-domain.js
     └── DemoGuide.jsx
+
+ tests/
+ └── demo-domain.test.js
 ```
 
 - `index.html` — HTML document entry point and IAPFSAI page metadata.
@@ -186,6 +194,8 @@ Created or edited records are saved in the visitor’s browser using local stora
 - `src/industrial-edition.css` — Industrial Edition visual system and module layouts.
 - `src/industrial-components.css` — Component-level dashboard styling.
 - `src/DemoGuide.jsx` — Client-facing guided product walkthrough.
+- `src/demo-domain.js` — Shared domain helpers for record IDs, regional filtering, CSV generation and dashboard summaries.
+- `tests/demo-domain.test.js` — Automated tests for the shared domain helpers.
 - `package.json` — Application dependencies and scripts.
 - `vite.config.js` — Vite configuration.
 - `public/` — Static assets served by Vite.
@@ -211,9 +221,9 @@ This repository is intended to demonstrate interface direction and selected fron
 | Capability | Current state |
 | --- | --- |
 | Backend and database | Not implemented |
-| Persistent records | Not implemented; in-memory demo state only |
+| Persistent records | Browser local storage only; no server database |
 | Real authentication and sessions | Not implemented |
-| Enforced server-side role permissions | Not implemented; role preview changes visible navigation |
+| Enforced server-side role permissions | Not implemented; role preview changes visible navigation only |
 | Live GPS / telematics | Not connected |
 | Live maps, routing or ETA services | Not connected |
 | Payment gateway and bank processing | Not connected |
@@ -223,7 +233,7 @@ This repository is intended to demonstrate interface direction and selected fron
 | Production AI / OCR services | Not connected |
 | Production audit trail and monitoring | Not implemented |
 
-Export, notification, share and some other interface actions may display demo feedback only. They should not be treated as production operations.
+CSV export downloads the currently filtered records as a file. Notifications are sample UI messages only. There is no live notification delivery, record sharing service, or production operation behind these actions.
 
 ## 9. Production implementation considerations
 
