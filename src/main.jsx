@@ -14,6 +14,7 @@ import {
 import "./styles.css";
 import "./premium-demo.css";
 import "./industrial-edition.css";
+import "./industrial-components.css";
 import "./DemoGuide.jsx";
 
 const initialData = {
