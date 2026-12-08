@@ -1,0 +1,116 @@
+/* IAPFSAI premium demo motion layer
+   Inspired by the supplied UI project catalogue: animated sidebar/navigation,
+   slide-reveal, card hover, button microinteractions and loader states.
+   Motion is restrained for an enterprise logistics product and respects reduced motion.
+*/
+:root {
+  --iap-motion-fast: 160ms;
+  --iap-motion-base: 240ms;
+  --iap-motion-slow: 420ms;
+  --iap-ease: cubic-bezier(.2,.75,.25,1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-content { animation: iap-page-enter 360ms var(--iap-ease) both; }
+  .page-heading { animation: iap-fade-up 420ms var(--iap-ease) both; }
+  .welcome-strip { animation: iap-fade-up 460ms 50ms var(--iap-ease) both; }
+  .metrics-grid > * { animation: iap-fade-up 480ms var(--iap-ease) both; }
+  .metrics-grid > *:nth-child(2) { animation-delay: 45ms; }
+  .metrics-grid > *:nth-child(3) { animation-delay: 90ms; }
+  .metrics-grid > *:nth-child(4) { animation-delay: 135ms; }
+  .dashboard-grid > *, .settings-grid > *, .market-grid > * {
+    animation: iap-fade-up 440ms var(--iap-ease) both;
+  }
+  .dashboard-grid > *:nth-child(2), .market-grid > *:nth-child(2n) { animation-delay: 55ms; }
+  .dashboard-grid > *:nth-child(3), .market-grid > *:nth-child(3n) { animation-delay: 100ms; }
+  .nav-item { transition: color var(--iap-motion-fast) ease, background var(--iap-motion-fast) ease, transform var(--iap-motion-fast) ease; }
+  .nav-item:hover { transform: translateX(3px); }
+  .nav-item.active { animation: iap-nav-select 260ms var(--iap-ease) both; }
+  .metric-card, .panel, .market-card, .settings-card, .kpi-card {
+    transition: transform var(--iap-motion-base) var(--iap-ease), box-shadow var(--iap-motion-base) ease, border-color var(--iap-motion-base) ease;
+  }
+  .metric-card:hover, .market-card:hover, .kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 32px rgba(16,43,78,.10);
+    border-color: #c7dce6;
+  }
+  .market-card:hover .market-icon { transform: rotate(-5deg) scale(1.06); }
+  .market-icon { transition: transform var(--iap-motion-base) var(--iap-ease); }
+  .btn { position: relative; overflow: hidden; transition: transform var(--iap-motion-fast) ease, box-shadow var(--iap-motion-fast) ease, background var(--iap-motion-fast) ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(1px) scale(.985); }
+  .btn.primary:hover { box-shadow: 0 8px 20px rgba(23,109,140,.22); }
+  .icon-btn { transition: background var(--iap-motion-fast) ease, color var(--iap-motion-fast) ease, transform var(--iap-motion-fast) ease; }
+  .icon-btn:active { transform: scale(.92); }
+  .table-panel { animation: iap-fade-up 380ms var(--iap-ease) both; }
+  tbody tr { transition: background var(--iap-motion-fast) ease, box-shadow var(--iap-motion-fast) ease; }
+  tbody tr:hover { box-shadow: inset 3px 0 #48a8be; }
+  .status i { animation: iap-status-pulse 2.4s ease-in-out infinite; }
+  .live-label i, .nav-pulse { animation: iap-pulse 1.8s ease-in-out infinite; }
+  .map-pin { animation: iap-float 3.2s ease-in-out infinite; }
+  .map-pin:nth-of-type(2n) { animation-delay: .5s; }
+  .progress i { transition: width 650ms var(--iap-ease); }
+  .bar-group .bars i { transform-origin: bottom; animation: iap-grow 720ms var(--iap-ease) both; }
+  .bar-group:nth-child(2) .bars i { animation-delay: 45ms; }
+  .bar-group:nth-child(3) .bars i { animation-delay: 90ms; }
+  .bar-group:nth-child(4) .bars i { animation-delay: 135ms; }
+  .bar-group:nth-child(5) .bars i { animation-delay: 180ms; }
+  .bar-group:nth-child(6) .bars i { animation-delay: 225ms; }
+  .bar-group:nth-child(7) .bars i { animation-delay: 270ms; }
+  .drawer-scrim, .modal-scrim { animation: iap-scrim-in 180ms ease both; }
+  .detail-drawer { animation: iap-drawer-in 300ms var(--iap-ease) both; }
+  .modal { animation: iap-modal-in 240ms var(--iap-ease) both; }
+  .popover, .toast { animation: iap-pop-in 180ms var(--iap-ease) both; }
+  .sidebar { transition: width 260ms var(--iap-ease), transform 260ms var(--iap-ease); }
+  .main-area { transition: margin 260ms var(--iap-ease); }
+}
+@keyframes iap-page-enter { from { opacity: .45; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes iap-fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes iap-nav-select { from { box-shadow: inset 0 0 #52c3d6; } to { box-shadow: inset 3px 0 #52c3d6; } }
+@keyframes iap-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(84,211,176,.22); } 50% { box-shadow: 0 0 0 5px rgba(84,211,176,0); } }
+@keyframes iap-status-pulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes iap-float { 0%,100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes iap-grow { from { scale: 1 .05; opacity: .4; } to { scale: 1 1; opacity: 1; } }
+@keyframes iap-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes iap-drawer-in { from { transform: translateX(28px); opacity: .7; } to { transform: translateX(0); opacity: 1; } }
+@keyframes iap-modal-in { from { transform: translateY(14px) scale(.985); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes iap-pop-in { from { transform: translateY(6px) scale(.985); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+/* Demo walkthrough launcher and guided overlay */
+.demo-guide-launcher {
+  position: fixed; right: 22px; bottom: 24px; z-index: 25;
+  display: inline-flex; align-items: center; gap: 9px;
+  border: 1px solid rgba(255,255,255,.18); border-radius: 999px;
+  padding: 11px 16px; color: #fff; background: linear-gradient(120deg,#123451,#176f8c);
+  box-shadow: 0 12px 30px rgba(16,43,78,.22); font-size: 11px; font-weight: 800;
+  letter-spacing: .01em; transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.demo-guide-launcher:hover { transform: translateY(-3px); box-shadow: 0 16px 35px rgba(16,43,78,.28); }
+.demo-guide-launcher svg { color: #8ee0e6; }
+.demo-guide-overlay {
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+  padding: 22px; background: rgba(7,22,39,.58); backdrop-filter: blur(7px);
+  animation: iap-scrim-in 180ms ease both;
+}
+.demo-guide-card {
+  width: min(520px,100%); padding: 26px; border: 1px solid #dce7ee; border-radius: 18px;
+  background: #fff; box-shadow: 0 28px 90px rgba(2,18,37,.32);
+  animation: iap-modal-in 260ms var(--iap-ease) both;
+}
+.demo-guide-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.demo-guide-kicker { color:#197391; font-size:9px; font-weight:900; letter-spacing:.16em; text-transform:uppercase; }
+.demo-guide-step { color:#8393a1; font-size:10px; font-weight:700; }
+.demo-guide-card h2 { margin:12px 0 7px; color:#142f4e; font:800 22px Manrope,sans-serif; letter-spacing:-.5px; }
+.demo-guide-card p { color:#687d8f; font-size:12px; line-height:1.65; margin:0; }
+.demo-guide-progress { height:5px; overflow:hidden; background:#eaf0f4; border-radius:99px; margin:20px 0; }
+.demo-guide-progress i { display:block; height:100%; background:linear-gradient(90deg,#176d8c,#48b9c8); border-radius:99px; transition:width 260ms ease; }
+.demo-guide-actions { display:flex; align-items:center; justify-content:space-between; gap:9px; }
+.demo-guide-actions > div { display:flex; gap:8px; }
+.demo-guide-dismiss { border:0; background:none; color:#8797a5; font-size:10px; font-weight:700; padding:8px; }
+@media(max-width:620px) {
+  .demo-guide-launcher { right:12px; bottom:14px; padding:10px 13px; }
+  .demo-guide-card { padding:20px; }
+  .demo-guide-card h2 { font-size:19px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; }
+}
