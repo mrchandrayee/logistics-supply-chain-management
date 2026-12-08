@@ -266,7 +266,7 @@ function App(){
     setData(prev=>({...prev,Quotations:[row,...prev.Quotations],Enquiries:prev.Enquiries.map(item=>item.id===enquiry.id?{...item,status:"Quoted"}:item)}));setSelected(null);openPage("Quotations");notify("Quotation draft created from enquiry");
   };
   const convertQuotation=(quotation)=>{
-    const row={id:nextRecordId("ORD",data.Orders),customer:quotation.customer,type:quotation.service,origin:"To be confirmed",destination:"To be confirmed",amount:quotation.value,date:new Date().toLocaleDateString("en-IN"),owner:"Demo workspace",status:"Pending Approval"};
+    const row={id:nextRecordId("ORD-2026",data.Orders),customer:quotation.customer,type:quotation.service,origin:"To be confirmed",destination:"To be confirmed",amount:quotation.value,date:new Date().toLocaleDateString("en-IN"),owner:"Demo workspace",status:"Pending Approval"};
     setData(prev=>({...prev,Orders:[row,...prev.Orders],Quotations:prev.Quotations.map(q=>q.id===quotation.id?{...q,status:"Converted to Order"}:q)}));
     setSelected(null);openPage("Orders");notify("Order draft created from quotation");
   };
@@ -333,7 +333,7 @@ function App(){
       <div className="page-content">
         {active==="Dashboard" ? <Dashboard data={data} onNavigate={openPage} notify={notify}/> :
          active==="Control Tower" ? <ControlTower data={data} onNavigate={openPage} notify={notify}/> :
-         active==="Analytics & Reports" ? <Analytics data={data} onExport={()=>exportCsv([...data.Orders,...data.Shipments,...data.Loads,...data.Inventory,...data.Invoices],"iapfsai-demo-analytics.csv")}/> :
+         active==="Analytics & Reports" ? <Analytics data={data} onExport={()=>exportCsv([...data.Orders,...data.Shipments,...data.Loads,...data.Inventory,...data.Invoices,...data.Settlements],"iapfsai-demo-analytics.csv")}/> :
          active==="Marketplace" ? <Marketplace notify={notify} onNavigate={openPage} onRequestQuote={createEnquiry}/> :
          active==="Settlements" ? <DataPage title={active} rows={filtered} allRows={records} query={query} setQuery={setQuery} filter={filter} setFilter={setFilter} onAdd={()=>setModal({type:"add"})} onSelect={setSelected} notify={notify} onExport={()=>exportCsv(filtered,"iapfsai-settlements-demo.csv")}/> :
          active==="Users & Roles" ? <UsersRoles role={role} setRole={setRole} notify={notify}/> :
