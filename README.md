@@ -1,28 +1,137 @@
-# IAPFSAI Enterprise Logistics & Supply Chain – Interactive Demo
+# IAPFSAI Enterprise Logistics & Supply Chain Management
 
-A clickable front-end demonstration of the proposed IAPFSAI logistics and supply-chain platform. Built with React + Vite and populated with fictional sample records.
+**A configurable enterprise platform concept for managing logistics, trade, transportation and end-to-end supply-chain operations.**
 
-## Run locally
+Developed and maintained by **IAPFSAI Technologies Private Limited**.
 
-Requirements: Node.js 18+ and npm.
+[Repository](https://github.com/mrchandrayee/logistics-supply-chain-management) · [IAPFSAI Website](https://iapfsai.com) · [IAPFSAI Products](https://iapfsai.com/products)
+
+---
+
+## 1. Project overview
+
+IAPFSAI Enterprise Logistics & Supply Chain Management is an interactive software demonstration that presents how a connected digital platform can support commercial and operational workflows across customers, suppliers, procurement, inventory, warehouses, transportation, fleet, delivery and finance.
+
+The demonstration is designed for product walkthroughs, stakeholder discussions and early requirements discovery. It uses fictional sample records so visitors can explore screens and try selected interactions without connecting to real business systems.
+
+The solution is conceived as a modular platform. An implementation can be configured around the operating model of a logistics provider, freight operator, industrial trader, distributor, warehouse operator, marketplace or a combination of these businesses.
+
+> **Product status:** This repository currently contains a front-end demonstration. It is not a production logistics platform and does not represent a claim that every capability described in the wider solution concept has been implemented or deployed for a customer.
+
+## 2. What the demo includes
+
+The application is organized into the following work areas.
+
+| Area | Demo sections | Purpose |
+| --- | --- | --- |
+| Executive overview | Dashboard, Control Tower, Analytics & Reports | Review sample KPIs, operating activity, shipment summaries and illustrative reports |
+| Commercial operations | Marketplace, Enquiries, Quotations, Orders | Explore service listings and sample customer enquiry-to-order workflows |
+| Business network | Customers, Suppliers, Procurement | Review sample account, supplier and purchase-order records |
+| Logistics operations | Shipments, Loads & Dispatch, Fleet, Drivers | Explore sample shipment, load, vehicle and driver information |
+| Inventory & warehousing | Inventory, Warehouses | Review sample stock levels, warehouse locations and capacity |
+| Finance | Invoices & Payments, Settlements | Explore sample receivables, payables and partner settlement views |
+| Governance | Documents, Users & Roles, Settings | Review sample document records, role-based navigation and workspace settings |
+
+### 2.1 Dashboard
+
+The dashboard presents a sample management overview, including order activity, shipment status, inventory value, revenue indicators, recent orders, attention items and shortcuts to key sections.
+
+All figures displayed in the demo are illustrative sample values. They are not live business metrics.
+
+### 2.2 Operations Control Tower
+
+The Control Tower brings sample shipment and dispatch information into one view. It includes an illustrative route map, shipment progress indicators and a list of operational exceptions.
+
+**Map disclaimer:** The map is a visual illustration using sample locations. It is not connected to GPS, telematics, a mapping route engine or live vehicle tracking.
+
+### 2.3 Marketplace and commercial workflow
+
+The Marketplace shows sample service categories such as road freight, warehouse storage, chemical logistics, heavy equipment movement, cross-border freight and last-mile delivery.
+
+The related Enquiries, Quotations and Orders sections demonstrate the screens used to discuss a potential commercial lifecycle. The current demo does not implement a complete server-backed transaction workflow between these sections.
+
+### 2.4 Transportation, fleet and delivery
+
+The Shipments, Loads & Dispatch, Fleet and Drivers screens contain fictional operational records that can be inspected through the application.
+
+### 2.5 Inventory and warehouse operations
+
+The Inventory and Warehouses sections show example SKUs, stock and reorder levels, warehouse locations and capacity indicators. They do not connect to physical warehouse scanners or inventory systems.
+
+### 2.6 Finance and administration
+
+Invoices & Payments, Settlements, Documents, Users & Roles and Settings present sample data and interface concepts. No actual financial transaction, payment, settlement, document repository or identity-management service is connected.
+
+## 3. Technology
+
+The repository uses the following application stack:
+
+| Layer | Technology |
+| --- | --- |
+| UI framework | React 18 |
+| Build tool and development server | Vite 6 |
+| Language | JavaScript (ES modules, JSX) |
+| Icons | Lucide React |
+| Styling | CSS |
+| Package manager | npm |
+
+The current demo is a client-side application. It does not include a backend service, database, API server or production authentication layer.
+
+## 4. Getting started
+
+### Requirements
+
+- Node.js 18 or later
+- npm
+- Git
+
+Check your installed versions:
+
+```bash
+node --version
+npm --version
+git --version
+```
+
+### Clone the repository
+
+```bash
+git clone https://github.com/mrchandrayee/logistics-supply-chain-management.git
+cd logistics-supply-chain-management
+```
+
+### Install dependencies
 
 ```bash
 npm install
+```
+
+### Start the development server
+
+```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite (normally `http://localhost:5173`).
+Vite prints the local development URL in the terminal. The default is usually:
 
-To create a production build:
+```text
+http://localhost:5173
+```
+
+### Create and preview a production build
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Demo credentials
+The build output is written to the `dist/` directory.
 
-No real authentication is configured. Click into the app directly. The profile menu lets you switch between demo roles:
+## 5. Exploring the demonstration
+
+No login credentials are required for this front-end demo. Open the application and use the profile menu to switch the displayed workspace role.
+
+Available demo roles:
 
 - Group Admin
 - Operations Manager
@@ -32,48 +141,137 @@ No real authentication is configured. Click into the app directly. The profile m
 - Customer
 - Driver
 
-## Modules included
+Try these interactions:
 
-- Dashboard
-- Operations Control Tower
-- Analytics & Reports
-- Marketplace
-- Enquiries
-- Quotations
-- Orders
-- Customers
-- Suppliers
-- Procurement
-- Shipments
-- Loads & Dispatch
-- Fleet
-- Drivers
-- Inventory
-- Warehouses
-- Documents
-- Invoices & Payments
-- Settlements
-- Users & Roles
-- Settings
+1. Open the Dashboard and review the sample operational indicators.
+2. Open Control Tower and inspect the shipment monitor and sample exception list.
+3. Browse Marketplace service cards and use the enquiry action.
+4. Open Enquiries, Quotations and Orders to inspect the sample commercial records.
+5. Open any record in a table to view its detail drawer.
+6. Use the available status actions to change a record's displayed status.
+7. Create a sample record in supported sections.
+8. Use search and status filters to find records.
+9. Switch the workspace country filter between India and UAE.
+10. Open Users & Roles or the profile menu to preview role-specific navigation.
+11. Use the **Guided product tour** control to walk through the principal demo areas.
+12. Resize the browser to review the responsive layout.
 
-## Demo interactions
+### Demo data and browser session
 
-- Navigate using the sidebar.
-- Switch role from the profile menu to preview role-based navigation.
-- Search and filter records in data modules.
-- Click a table row to open its detail drawer.
-- Change a record status from the detail drawer.
-- Create new sample records in supported modules.
-- Use the country selector to preview India/UAE filtering.
-- Open notifications, export demo actions and marketplace service cards.
-- Resize to mobile to preview responsive navigation.
+All names, organizations, contact details, IDs, amounts, routes, dates, vehicle registrations and operational records in the demo are fictional examples. Do not interpret them as real customers, partners, shipments or transactions.
 
-## Important limitations
+Created or edited records are held in browser memory for the current application session. They are not saved to a server or database and may be lost when the page is refreshed or closed.
 
-This is a **front-end demo**, not a production system. Data is fictional and changes are held only in browser memory for the current session. There is no real backend, database, authentication, payment processing, GPS/telematics, email/SMS, ERP connection, file storage, AI model or live map feed. The map is illustrative, not live tracking.
+## 6. Repository structure
 
-Do not use real customer personal data, payment credentials or confidential documents in this demo. Before production, implement server-side authorization, validated workflows, secure APIs, database persistence, audit logging, monitoring, backups, integrations and security testing.
+```text
+.
+├── index.html
+├── package.json
+├── vite.config.js
+├── public/
+└── src/
+    ├── main.jsx
+    ├── styles.css
+    ├── premium-demo.css
+    └── DemoGuide.jsx
+```
 
-## Product positioning
+- `index.html` — HTML document entry point.
+- `src/main.jsx` — React application, sample data, navigation and demo screens.
+- `src/styles.css` — Main application layout and component styling.
+- `src/premium-demo.css` — Motion effects, transitions and guided-tour presentation.
+- `src/DemoGuide.jsx` — Client-facing guided product walkthrough.
+- `package.json` — Application dependencies and scripts.
+- `vite.config.js` — Vite configuration.
+- `public/` — Static assets served by Vite.
 
-The demo demonstrates the breadth of a configurable solution blueprint. It does not claim that all modules are already deployed for a client. Final scope, integrations, timelines, commercials and acceptance criteria must be agreed in a Statement of Work.
+## 7. Design principles
+
+The interface follows a simple enterprise design direction:
+
+- Clear navigation organized around business functions.
+- Consistent page headings, tables, forms and status indicators.
+- A restrained navy, blue and neutral colour palette.
+- Responsive layouts for desktop, tablet and mobile.
+- Subtle motion for navigation, page entry, cards, charts and dialogs.
+- Reduced-motion support for visitors who prefer less animation.
+- A visible distinction between sample/demo information and live operational data.
+
+The objective is to make the software easy to understand in a client meeting. Animation is used to support orientation and feedback, not to interrupt operational tasks.
+
+## 8. Current demo boundaries
+
+This repository is intended to demonstrate interface direction and selected front-end interactions. The following capabilities are **not connected to live services** in the current demo:
+
+| Capability | Current state |
+| --- | --- |
+| Backend and database | Not implemented |
+| Persistent records | Not implemented; in-memory demo state only |
+| Real authentication and sessions | Not implemented |
+| Enforced server-side role permissions | Not implemented; role preview changes visible navigation |
+| Live GPS / telematics | Not connected |
+| Live maps, routing or ETA services | Not connected |
+| Payment gateway and bank processing | Not connected |
+| ERP or accounting integrations | Not connected |
+| Email, SMS or WhatsApp delivery | Not connected |
+| File upload and document storage | Not connected |
+| Production AI / OCR services | Not connected |
+| Production audit trail and monitoring | Not implemented |
+
+Export, notification, share and some other interface actions may display demo feedback only. They should not be treated as production operations.
+
+## 9. Production implementation considerations
+
+A production implementation requires discovery, architecture and engineering beyond this front-end demo. Depending on the approved scope, the next stages may include:
+
+1. Business process discovery and detailed requirements.
+2. Backend APIs, database schema and persistent workflows.
+3. Secure authentication, authorization and server-side RBAC.
+4. Organization, country, branch and data-ownership boundaries.
+5. Enquiry, quotation, order, procurement and shipment lifecycle services.
+6. Inventory and warehouse transaction controls.
+7. Carrier, vehicle, driver and delivery workflows.
+8. Finance, invoicing, payment-provider and reconciliation integrations.
+9. Document storage, access controls and audit history.
+10. Maps, routing, GPS and telematics integrations.
+11. AI-assisted document extraction, search and operational assistance, where approved.
+12. Automated tests, security review, monitoring, backups and deployment operations.
+
+The selected architecture, integrations, security controls, compliance responsibilities, delivery plan, service levels and commercial terms must be agreed for each client engagement. No specific country compliance or tax treatment should be assumed from this demo.
+
+## 10. Security and data handling
+
+- Use only the fictional sample data supplied with this repository.
+- Do not enter real personal data, confidential customer information, credentials or payment details.
+- Do not use this demo to process real orders, shipments, invoices or payments.
+- Before a production release, implement server-side validation and authorization, secure secret management, audit logging, data retention controls, backups and appropriate security testing.
+- Review third-party service terms and data-processing requirements before enabling external integrations.
+
+## 11. Ownership and copyright
+
+**Copyright © IAPFSAI Technologies Private Limited. All rights reserved.**
+
+The original application code, product concept, interface composition, product documentation, custom visual design, branding and other original materials created specifically for this repository are proprietary to **IAPFSAI Technologies Private Limited**, unless a separate written agreement states otherwise.
+
+No licence or permission is granted by this README to reproduce, redistribute, publish, sublicense, sell, commercially exploit or create derivative works from IAPFSAI-owned materials without prior written authorization from IAPFSAI Technologies Private Limited.
+
+This ownership statement does not claim ownership of third-party software, open-source dependencies, trademarks, libraries or other materials owned by their respective rights holders. Those materials remain subject to their own applicable licences and terms. Users must retain and comply with the notices and licence conditions that apply to those components.
+
+The presence of this repository on GitHub does not, by itself, grant permission to reuse IAPFSAI-owned source code or creative assets.
+
+For licensing or commercial permissions, contact IAPFSAI Technologies Private Limited through its official website:
+
+[https://iapfsai.com](https://iapfsai.com)
+
+## 12. About IAPFSAI Technologies
+
+**IAPFSAI Technologies Private Limited** builds AI-driven enterprise software, SaaS platforms, workflow automation and custom digital products.
+
+Website: [https://iapfsai.com](https://iapfsai.com)  
+Products: [https://iapfsai.com/products](https://iapfsai.com/products)
+
+---
+
+**Built by IAPFSAI Technologies Private Limited.**  
+**Copyright © IAPFSAI Technologies Private Limited. All rights reserved.**
