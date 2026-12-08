@@ -160,7 +160,7 @@ function exportCsv(rows,filename) {
   const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob);
   const anchor=document.createElement("a");
-  anchor.href=url;anchor.download=filename;document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
+  anchor.href=url;anchor.download=filename;document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   return true;
 }
 function statusClass(status="") {
@@ -238,7 +238,7 @@ function App(){
   const addRecord=(form)=>{
     const key=dataKeyForPage(active);
     const prefix={Orders:"ORD-2026",Shipments:"SHP",Loads:"LD",Enquiries:"ENQ",Quotations:"QT",Procurement:"PO",Invoices:"INV",Settlements:"SET",Customers:"CUS",Suppliers:"SUP",Fleet:"FLT",Drivers:"DRV",Inventory:"SKU",Warehouses:"WH",Documents:"DOC"}[key]||"REC";
-    const row={id:nextRecordId(prefix,data[key]||[]),...form};
+    const row={id:nextRecordId(prefix,data[key]||[]),...(key==="Shipments"?{progress:0}:{}),...form};
     setData(prev=>({...prev,[key]:[row,...(prev[key]||[])]}));
     setModal(null);notify(`${active} sample record created`);
   };
@@ -272,7 +272,7 @@ function App(){
   };
   const runGlobalSearch=()=>{
     const term=globalSearch.trim().toLowerCase();if(!term)return;
-    const pages=["Orders","Shipments","Loads","Inventory","Warehouses","Fleet","Customers","Suppliers","Procurement","Invoices","Quotations","Drivers","Enquiries","Documents"];
+    const pages=["Orders","Shipments","Loads","Inventory","Warehouses","Fleet","Customers","Suppliers","Procurement","Invoices","Quotations","Drivers","Enquiries","Documents","Settlements"];
     for(const key of pages){
       const found=(data[key]||[]).find(row=>Object.values(row).join(" ").toLowerCase().includes(term));
       if(found){const page=key==="Loads"?"Loads & Dispatch":key==="Invoices"?"Invoices & Payments":key;openPage(page);setQuery(globalSearch);notify(`Search results in ${page}`);return;}
@@ -287,6 +287,7 @@ function App(){
     role==="Finance Manager" ? ["Dashboard","Invoices & Payments","Settlements","Analytics & Reports","Documents","Settings"] :
     role==="Operations Manager" ? ["Dashboard","Control Tower","Analytics & Reports","Enquiries","Quotations","Orders","Customers","Suppliers","Procurement","Shipments","Loads & Dispatch","Fleet","Drivers","Inventory","Warehouses","Documents","Settings"] :
     menu.flatMap(s=>s.items.map(i=>i[0]));
+  useEffect(()=>{if(!currentRole.includes(active))setActive("Dashboard")},[role,active]);
   const visibleMenu=menu.map(section=>({...section,items:section.items.filter(i=>currentRole.includes(i[0]))})).filter(s=>s.items.length);
 
   const openPage=(p)=>{setActive(p);setQuery("");setFilter("All");setMobileNav(false);setSelected(null);};
