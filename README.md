@@ -170,6 +170,7 @@ Created or edited records are held in browser memory for the current application
 ├── package.json
 ├── vite.config.js
 ├── public/
+│   └── iapfsai-logo.svg
 └── src/
     ├── main.jsx
     ├── styles.css
@@ -177,7 +178,8 @@ Created or edited records are held in browser memory for the current application
     └── DemoGuide.jsx
 ```
 
-- `index.html` — HTML document entry point.
+- `index.html` — HTML document entry point and IAPFSAI page metadata.
+- `public/iapfsai-logo.svg` — IAPFSAI brand symbol used in the application sidebar.
 - `src/main.jsx` — React application, sample data, navigation and demo screens.
 - `src/styles.css` — Main application layout and component styling.
 - `src/premium-demo.css` — Motion effects, transitions and guided-tour presentation.
