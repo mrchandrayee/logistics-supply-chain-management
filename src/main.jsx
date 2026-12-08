@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   LayoutDashboard, ShoppingBag, ClipboardList, Package, Warehouse, Truck,
@@ -175,7 +175,15 @@ function App(){
   const [sidebarOpen,setSidebarOpen]=useState(true);
   const [mobileNav,setMobileNav]=useState(false);
   const [role,setRole]=useState("Group Admin");
-  const [data,setData]=useState(initialData);
+  const [data,setData]=useState(()=>{
+    try {
+      const saved=localStorage.getItem("iapfsai-logistics-demo-v1");
+      return saved ? {...initialData,...JSON.parse(saved)} : initialData;
+    } catch { return initialData; }
+  });
+  useEffect(()=>{
+    try { localStorage.setItem("iapfsai-logistics-demo-v1",JSON.stringify(data)); } catch { /* demo remains usable when storage is unavailable */ }
+  },[data]);
   const [query,setQuery]=useState("");
   const [filter,setFilter]=useState("All");
   const [modal,setModal]=useState(null);
@@ -188,6 +196,12 @@ function App(){
   const [country,setCountry]=useState("All Countries");
 
   const notify=(msg)=>{setToast(msg);setTimeout(()=>setToast(""),2600)};
+  const resetDemo=()=>{
+    setData(initialData);
+    try { localStorage.removeItem("iapfsai-logistics-demo-v1"); } catch { /* no-op */ }
+    setShowProfile(false);
+    notify("Demo workspace restored to the original sample dataset");
+  };
   const dataKey=active==="Loads & Dispatch"?"Loads":active==="Invoices & Payments"?"Invoices":active;
   const records=data[dataKey] || [];
   const filtered=useMemo(()=>records.filter(r=>{
@@ -256,7 +270,7 @@ function App(){
             {showNotifications&&<div className="popover notifications"><b>Notifications</b><div className="notification-item"><span className="dot red"/>Shipment SHP-88289 is delayed</div><div className="notification-item"><span className="dot amber"/>Invoice INV-26088 is overdue</div><div className="notification-item"><span className="dot blue"/>New enquiry ENQ-921 received</div><button className="text-action" onClick={()=>{setShowNotifications(false);notify("All notifications marked as read")}}>Mark all as read</button></div>}
           </div>
           <div className="relative"><button className="profile-btn" onClick={()=>setShowProfile(!showProfile)}><div className="avatar">CR</div><div className="profile-meta"><b>IAPFSAI Admin</b><span>{role}</span></div><ChevronDown size={14}/></button>
-            {showProfile&&<div className="popover profile-pop"><b>Demo user</b><label>Switch role to preview access</label><select value={role} onChange={e=>{setRole(e.target.value);setShowProfile(false);openPage("Dashboard")}}><option>Group Admin</option><option>Operations Manager</option><option>Dispatcher</option><option>Warehouse Manager</option><option>Finance Manager</option><option>Customer</option><option>Driver</option></select><button className="text-action" onClick={()=>notify("This is a demo workspace. No real account session.")}><LogOut size={14}/> Demo session</button></div>}
+            {showProfile&&<div className="popover profile-pop"><b>Demo user</b><label>Switch role to preview access</label><select value={role} onChange={e=>{setRole(e.target.value);setShowProfile(false);openPage("Dashboard")}}><option>Group Admin</option><option>Operations Manager</option><option>Dispatcher</option><option>Warehouse Manager</option><option>Finance Manager</option><option>Customer</option><option>Driver</option></select><button className="text-action" onClick={()=>notify("This is a demo workspace. No real account session.")}><LogOut size={14}/> Demo session</button><button className="text-action" onClick={resetDemo}><RefreshCw size={14}/> Reset sample data</button></div>}
           </div>
         </div>
       </header>
@@ -288,14 +302,18 @@ function Metric({label,value,change,icon:Icon,tone="blue",foot}) {
   return <div className="metric-card"><div className="metric-top"><span>{label}</span><div className={`metric-icon ${tone}`}><Icon size={18}/></div></div><div className="metric-value">{value}</div><div className="metric-foot"><span className={change?.startsWith("-")?"negative":"positive"}>{change}</span><span>{foot}</span></div></div>
 }
 function Dashboard({data,onNavigate,notify}) {
-  const lanes=[
-    {id:"SHP-88291",route:"Mundra",destination:"Bengaluru",cargo:"Industrial chemicals · 18 MT",eta:"16:30",progress:72,status:"IN TRANSIT",tone:"blue"},
-    {id:"SHP-88290",route:"Jebel Ali",destination:"Abu Dhabi",cargo:"Palletized goods · 12 pallets",eta:"14:15",progress:84,status:"ON SCHEDULE",tone:"cyan"},
-    {id:"SHP-88289",route:"Pune",destination:"Hyderabad",cargo:"Heavy equipment · 2 units",eta:"09:00 +1D",progress:46,status:"DELAYED",tone:"orange"}
-  ];
+  const lanes=data.Shipments.slice(0,3).map(s=>{
+    const [route,destination]=s.route.split(" → ");
+    const tone=s.status.toLowerCase().includes("delay")?"orange":s.status.toLowerCase().includes("schedule")?"cyan":"blue";
+    return {id:s.id,route:route||s.route,destination:destination||"—",cargo:s.customer,eta:s.eta,progress:s.progress,status:s.status.toUpperCase(),tone};
+  });
+  const orderCount=data.Orders.length;
+  const activeShipmentCount=data.Shipments.filter(s=>s.status!=="Delivered").length;
+  const inventoryAlertCount=data.Inventory.filter(s=>["Low Stock","Reorder"].includes(s.status)).length;
+  const delayedCount=data.Shipments.filter(s=>s.status.toLowerCase().includes("delay")).length;
   return <div className="industrial-dashboard-v2">
     <div className="industrial-page-top">
-      <div><div className="industrial-overline"><span/> IAPFSAI / LOGISTICS INTELLIGENCE <i/> TUESDAY, 08 DECEMBER 2026</div><h1>Network <em>command.</em></h1><p>Operational intelligence for every order, asset and movement.</p></div>
+      <div><div className="industrial-overline"><span/> IAPFSAI / LOGISTICS INTELLIGENCE <i/> {new Intl.DateTimeFormat("en-IN",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}).format(new Date()).toUpperCase()}</div><h1>Network <em>command.</em></h1><p>Operational intelligence for every order, asset and movement.</p></div>
       <div className="industrial-page-actions"><button className="industrial-btn-ghost" onClick={()=>notify("Network report prepared in demo mode")}><Download size={15}/> Export brief</button><button className="industrial-btn-solid" onClick={()=>onNavigate("Orders")}><Plus size={16}/> Create order</button></div>
     </div>
 
@@ -325,10 +343,10 @@ function Dashboard({data,onNavigate,notify}) {
     </section>
 
     <section className="industrial-kpi-rail">
-      <article><span>01 <i/> COMMERCIAL</span><small>ORDERS PROCESSED</small><strong>1,284</strong><b>+12.8% <em>vs last month</em></b></article>
-      <article><span>02 <i/> MOVEMENT</span><small>ACTIVE SHIPMENTS</small><strong>86</strong><b>+8.2% <em>vs last week</em></b></article>
-      <article><span>03 <i/> INVENTORY</span><small>NETWORK STOCK VALUE</small><strong>₹4.82<sup>Cr</sup></strong><b>+4.6% <em>across 4 locations</em></b></article>
-      <article><span>04 <i/> FINANCIAL</span><small>REVENUE · MTD</small><strong>₹2.46<sup>Cr</sup></strong><b>+18.4% <em>month to date</em></b></article>
+      <article><span>01 <i/> COMMERCIAL</span><small>SAMPLE ORDERS</small><strong>{orderCount.toLocaleString("en-IN")}</strong><b>DEMO DATA <em>editable in this session</em></b></article>
+      <article><span>02 <i/> MOVEMENT</span><small>ACTIVE SHIPMENTS</small><strong>{activeShipmentCount.toString().padStart(2,"0")}</strong><b>{delayedCount} DELAYED <em>of {data.Shipments.length} sample records</em></b></article>
+      <article><span>03 <i/> INVENTORY</span><small>CATALOGUE ITEMS</small><strong>{data.Inventory.length.toString().padStart(2,"0")}</strong><b>{inventoryAlertCount} STOCK ALERTS <em>sample inventory</em></b></article>
+      <article><span>04 <i/> FINANCIAL</span><small>ILLUSTRATIVE REVENUE · MTD</small><strong>₹2.46<sup>Cr</sup></strong><b>SAMPLE FIGURE <em>not connected to payments</em></b></article>
     </section>
 
     <section className="industrial-content-grid">
