@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="title">
+<title id="title">IAPFSAI Technologies symbol</title>
+<defs><linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#13c7ec"/><stop offset="1" stop-color="#0878d8"/></linearGradient></defs>
+<circle cx="60" cy="17" r="10" fill="url(#blue)"/>
+<path d="M21 31h20l25 39-12 18H46L21 31zm0 0v70h21V63L21 31z" fill="url(#blue)"/>
+<path d="M99 31H79L54 70h21l24-39zm0 0v70H78L56 68h20l23 33V31z" fill="#fff"/>
+</svg>
