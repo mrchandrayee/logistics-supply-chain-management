@@ -306,12 +306,15 @@ function Dashboard({data,onNavigate,notify}) {
   const lanes=data.Shipments.slice(0,3).map(s=>{
     const [route,destination]=s.route.split(" → ");
     const tone=s.status.toLowerCase().includes("delay")?"orange":s.status.toLowerCase().includes("schedule")?"cyan":"blue";
-    return {id:s.id,route:route||s.route,destination:destination||"—",cargo:s.customer,eta:s.eta,progress:s.progress,status:s.status.toUpperCase(),tone};
+    return {id:s.id,route:route||s.route,destination:destination||"—",cargo:`${s.vehicle} · ${s.carrier}`,eta:s.eta,progress:s.progress,status:s.status.toUpperCase(),tone};
   });
   const orderCount=data.Orders.length;
   const activeShipmentCount=data.Shipments.filter(s=>s.status!=="Delivered").length;
   const inventoryAlertCount=data.Inventory.filter(s=>["Low Stock","Reorder"].includes(s.status)).length;
   const delayedCount=data.Shipments.filter(s=>s.status.toLowerCase().includes("delay")).length;
+  const pendingApprovalCount=data.Orders.filter(o=>o.status.toLowerCase().includes("pending")).length;
+  const overdueInvoiceCount=data.Invoices.filter(i=>i.status.toLowerCase().includes("overdue")).length;
+  const exceptionCount=delayedCount+inventoryAlertCount+pendingApprovalCount+overdueInvoiceCount;
   return <div className="industrial-dashboard-v2">
     <div className="industrial-page-top">
       <div><div className="industrial-overline"><span/> IAPFSAI / LOGISTICS INTELLIGENCE <i/> {new Intl.DateTimeFormat("en-IN",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}).format(new Date()).toUpperCase()}</div><h1>Network <em>command.</em></h1><p>Operational intelligence for every order, asset and movement.</p></div>
@@ -328,7 +331,7 @@ function Dashboard({data,onNavigate,notify}) {
         <div className="industrial-hero-foot"><span>INDIA <b>04 HUBS</b></span><span>UAE <b>02 HUBS</b></span><span>DEMO NETWORK <b>CONNECTED</b></span></div>
       </div>
       <div className="industrial-route-visual">
-        <div className="industrial-route-top"><span>NETWORK TOPOLOGY / ILLUSTRATIVE</span><span><i/> LIVE SAMPLE</span></div>
+        <div className="industrial-route-top"><span>NETWORK TOPOLOGY / ILLUSTRATIVE</span><span><i/> SAMPLE FEED</span></div>
         <svg className="industrial-route-svg" viewBox="0 0 640 390" role="img" aria-label="Illustrative India and UAE logistics network route diagram">
           <defs><pattern id="industrialGrid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M 28 0 L 0 0 0 28" fill="none" stroke="#ffffff" strokeOpacity=".08" strokeWidth="1"/></pattern><linearGradient id="industrialRouteGlow" x1="0" x2="1"><stop offset="0" stopColor="#2e8de0"/><stop offset="1" stopColor="#64c9c4"/></linearGradient></defs>
           <rect width="640" height="390" fill="url(#industrialGrid)"/>
@@ -337,7 +340,7 @@ function Dashboard({data,onNavigate,notify}) {
           <path d="M85 285 C150 235 180 205 245 230 S350 300 420 195 S520 120 570 95" fill="none" stroke="url(#industrialRouteGlow)" strokeWidth="3" strokeLinecap="round"/>
           <path d="M110 90 C175 145 200 190 245 230 S375 280 460 300" fill="none" stroke="#e8a45d" strokeWidth="2" strokeLinecap="round" strokeDasharray="5 7"/>
           {[{x:85,y:285,t:"MUNDRA",s:"WEST PORT"},{x:245,y:230,t:"PUNE",s:"INLAND HUB"},{x:420,y:195,t:"BENGALURU",s:"SOUTH HUB"},{x:570,y:95,t:"HYDERABAD",s:"DESTINATION"},{x:110,y:90,t:"JEBEL ALI",s:"UAE PORT"},{x:460,y:300,t:"ABU DHABI",s:"UAE HUB"}].map((p,i)=><g key={p.t}><circle cx={p.x} cy={p.y} r="12" fill={i===2?"#62c9c3":i===4?"#e8a45d":"#17394b"} stroke={i===4?"#e8a45d":"#6fcbd0"} strokeWidth="1.5"/><circle cx={p.x} cy={p.y} r="3" fill="#fff"/><text x={p.x+16} y={p.y-8} fill="#f1f4f1" fontSize="10" fontFamily="DM Mono" letterSpacing="1.2">{p.t}</text><text x={p.x+16} y={p.y+7} fill="#91a9b2" fontSize="7" fontFamily="DM Mono" letterSpacing="1">{p.s}</text></g>)}
-          <g transform="translate(350 82)"><rect width="105" height="42" fill="#f3f0e7"/><text x="10" y="16" fill="#263f50" fontSize="8" fontFamily="DM Mono">ACTIVE MOVES</text><text x="10" y="33" fill="#1769d2" fontSize="16" fontWeight="700" fontFamily="Space Grotesk">086</text></g>
+          <g transform="translate(350 82)"><rect width="105" height="42" fill="#f3f0e7"/><text x="10" y="16" fill="#263f50" fontSize="8" fontFamily="DM Mono">ACTIVE MOVES</text><text x="10" y="33" fill="#1769d2" fontSize="16" fontWeight="700" fontFamily="Space Grotesk">{activeShipmentCount.toString().padStart(3,"0")}</text></g>
         </svg>
         <div className="industrial-route-legend"><span><i className="route-blue"/> INDIA CORRIDOR</span><span><i className="route-orange"/> UAE CORRIDOR</span><span>SCHEMATIC · NOT LIVE GPS</span></div>
       </div>
@@ -358,11 +361,12 @@ function Dashboard({data,onNavigate,notify}) {
         <button className="industrial-module-foot" onClick={()=>onNavigate("Loads & Dispatch")}>OPEN DISPATCH REGISTER <ArrowUpRight size={14}/></button>
       </article>
       <article className="industrial-module industrial-exceptions">
-        <div className="industrial-module-head"><div><span>RISK & RESPONSE / 02</span><h3>Exception desk</h3><p>Items requiring an operational decision</p></div><b>04 OPEN</b></div>
+        <div className="industrial-module-head"><div><span>RISK & RESPONSE / 02</span><h3>Exception desk</h3><p>Items requiring an operational decision</p></div><b>{exceptionCount.toString().padStart(2,"0")} OPEN</b></div>
         <button onClick={()=>onNavigate("Shipments")}><i className="industrial-risk high"><AlertTriangle size={16}/></i><span><strong>Shipment running behind</strong><small>SHP-88289 · Pune → Hyderabad</small></span><ArrowUpRight size={14}/></button>
         <button onClick={()=>onNavigate("Orders")}><i className="industrial-risk medium"><Clock3 size={16}/></i><span><strong>Commercial approval pending</strong><small>ORD-2026-1046 · ₹3.20L</small></span><ArrowUpRight size={14}/></button>
         <button onClick={()=>onNavigate("Invoices & Payments")}><i className="industrial-risk low"><Wallet size={16}/></i><span><strong>Supplier invoice overdue</strong><small>INV-26088 · NorthStar Chemicals</small></span><ArrowUpRight size={14}/></button>
         <button onClick={()=>onNavigate("Inventory")}><i className="industrial-risk medium"><Boxes size={16}/></i><span><strong>Replenishment threshold reached</strong><small>Polymer Resin B · Dahej WH-02</small></span><ArrowUpRight size={14}/></button>
+        <button onClick={()=>onNavigate("Inventory")}><i className="industrial-risk medium"><Boxes size={16}/></i><span><strong>Packaging stock below target</strong><small>Industrial Packaging · Dubai WH-03</small></span><ArrowUpRight size={14}/></button>
       </article>
     </section>
     <div className="industrial-disclaimer"><span>IAPFSAI TECHNOLOGIES / LOGISTICS CLOUD</span><span>DEMONSTRATION ENVIRONMENT · FICTIONAL SAMPLE DATA</span><span>INDIA / UAE NETWORK</span></div>
