@@ -36,6 +36,7 @@ export function runConnectedScenario(source = {}, now = new Date()) {
 
   const warehouse = { id: nextRecordId("WH-TASK", data.WarehouseTasks), name: "Pick, pack & stage · Mundra WH-01", location: "Mundra Distribution Hub", capacity: "78%", manager: "Vikram Patel", status: "Ready for Dispatch", orderId: order.id, purchaseOrderId: purchaseOrder.id };
   data.WarehouseTasks = prepend(data.WarehouseTasks, warehouse);
+  data.Warehouses = prepend(data.Warehouses, { ...warehouse, id: nextRecordId("WH", data.Warehouses), location: "Mundra, Gujarat, India", capacity: "78%", manager: "Vikram Patel" });
 
   const load = { id: nextRecordId("LD", data.Loads), route: "Mundra → Bengaluru", cargo: "Industrial chemicals · 18 MT", carrier, vehicle: "KA-51-MH-4821", status: "Dispatched", date, orderId: order.id, warehouseTaskId: warehouse.id };
   data.Loads = prepend(data.Loads, load);
