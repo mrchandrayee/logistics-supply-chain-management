@@ -161,7 +161,7 @@ function exportCsv(rows,filename) {
   const headers=[...new Set(rows.flatMap(row=>Object.keys(row)))];
   const quote=value=>"\""+String(value??"").replace(/"/g,'""')+"\"";
   const csv=[headers.map(quote).join(","),...rows.map(row=>headers.map(key=>quote(row[key])).join(","))].join("\r\n");
-  const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+  const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
   const url=URL.createObjectURL(blob);
   const anchor=document.createElement("a");
   anchor.href=url;anchor.download=filename;document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
@@ -187,7 +187,9 @@ function getVal(row, key) {
     "Phone":"phone","Assigned Vehicle":"vehicle","Trips":"trips","Requirement":"requirement","Received":"received",
     "File Name":"name","Linked Record":"linked","Updated":"updated","Partner":"partner","Period":"period"
   };
-  return row[map[key] || key] ?? "—";
+  const mapped=map[key]||key;
+  const aliases={Customer:"name",Supplier:"name",Driver:"driver",Vehicle:"name"};
+  return row[mapped] ?? row[aliases[key]] ?? "—";
 }
 
 function App(){
@@ -234,7 +236,7 @@ function App(){
     const matches=text.includes(query.toLowerCase());
     const matchesStatus=filter==="All" || (r.status||"").toLowerCase()===filter.toLowerCase();
     const rowText=Object.values(r).join(" ").toLowerCase();
-    const matchesCountry=country==="All Countries" || (country==="India"?/(india|, in\\b|inr|₹|\\+91)/i.test(rowText):/(uae|dubai|abu dhabi|aed|\\+971)/i.test(rowText));
+    const matchesCountry=country==="All Countries" || (country==="India"?/(india|, in\b|inr|₹|\+91)/i.test(rowText):/(uae|dubai|abu dhabi|aed|\+971)/i.test(rowText));
     return matches && matchesStatus && matchesCountry;
   }),[records,query,filter,country,active]);
 
